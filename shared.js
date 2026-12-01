@@ -32,7 +32,7 @@ if (contactForm) {
       }
     } catch (err) {
       statusEl.style.color = '#B23A2E';
-      statusEl.textContent = 'Something went wrong — please email or call us directly instead.';
+      statusEl.textContent = 'Something went wrong. Please WhatsApp or email us instead.';
     }
   });
 }

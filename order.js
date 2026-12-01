@@ -118,7 +118,7 @@ async function populateDates() {
   if (openDates.length === 0) {
     const opt = document.createElement('option');
     opt.value = '';
-    opt.textContent = 'No dates currently available — please call us';
+    opt.textContent = 'No dates free at the moment, please message us';
     opt.disabled = true;
     opt.selected = true;
     select.appendChild(opt);
@@ -196,6 +196,6 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     populateDates();
   } catch (err) {
     statusEl.style.color = '#B23A2E';
-    statusEl.textContent = 'Something went wrong sending your order — please call or WhatsApp us instead.';
+    statusEl.textContent = 'Something went wrong sending your order. Please WhatsApp or email us instead.';
   }
 });
