@@ -101,7 +101,7 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     statusEl.textContent = 'Please choose a date first.';
     return;
   }
-  statusEl.style.color = 'var(--ink-soft)';
+  statusEl.style.color = 'var(--muted)';
   statusEl.textContent = 'Sending request...';
 
   const job = {

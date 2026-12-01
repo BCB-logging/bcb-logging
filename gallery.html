@@ -1,132 +1,105 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Photos of recent BCB Logging tree work and firewood jobs.">
-<title>BCB Logging | Gallery</title>
+<title>Our work | BCB Logging</title>
 <link rel="icon" href="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="site-header">
-  <div class="nav-inner">
+  <div class="wrap header-inner">
     <a href="index.html" class="brand">
-      <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" alt="BCB Logging logo">
-      <span class="brand-text">BCB Logging<small>Timber & Firewood</small></span>
+      <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" alt="" width="44" height="44">
+      <span>BCB Logging</span>
     </a>
-    <a href="tel:07340215920" class="nav-call" aria-label="Call us on 07340 215920"><span class="nav-call-short">Call</span><span class="nav-call-long">07340 215920</span></a>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="nav-links" id="navLinks">
-      <a href="index.html">Home</a>
-      <a href="gallery.html" class="active">Gallery</a>
-      <a href="firewood.html">Firewood</a>
-      <a href="order.html" class="nav-cta">Order</a>
-      <a href="book-services.html">Book Services</a>
+    <nav class="nav" id="navLinks" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="firewood.html">Firewood</a>
+        <a href="book-services.html">Tree work</a>
+        <a href="gallery.html" aria-current="page">Our work</a>
+        <a href="order.html" class="nav-mobile-only">Order firewood</a>
     </nav>
+    <div class="header-actions">
+      <a href="tel:07340215920" class="header-phone">07340 215920</a>
+      <a href="tel:07340215920" class="header-call" aria-label="Call 07340 215920">Call</a>
+      <a href="order.html" class="btn btn-primary btn-small">Order firewood</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    </div>
   </div>
 </header>
 
-<section>
+<main>
+<section class="page-head">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Gallery</span>
-      <h2>Recent work.</h2>
-      <p>A look at jobs we've completed and firewood ready to go out.</p>
-    </div>
-    <div class="gallery-grid reveal">
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1752.JPG" alt="BCB Logging work photo">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://hshc201.github.io/new-logo/Photoroom_20250618_115410.PNG" alt="BCB Logging branding">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1464%20(1).JPG" alt="Seasoned firewood stacked in the log store">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1758%20(1).JPG" alt="Splitting and stacking a felled log in the field">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_2236%20(1).JPG" alt="Garden tree clearance and cut-back completed">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59%20(1).jpeg" alt="BCB Logging recent job photo 1">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59.jpeg" alt="BCB Logging recent job photo 2">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(1).jpeg" alt="BCB Logging recent job photo 3">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(2).jpeg" alt="BCB Logging recent job photo 4">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg" alt="BCB Logging recent job photo 5">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00.jpeg" alt="BCB Logging recent job photo 6">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.48.30.jpeg" alt="BCB Logging recent job photo 7">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.52.17.jpeg" alt="BCB Logging recent job photo 8">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(1).jpeg" alt="BCB Logging recent job photo 9">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(2).jpeg" alt="BCB Logging recent job photo 10">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(3).jpeg" alt="BCB Logging recent job photo 11">
-      </figure>
-      <figure onclick="window.open(this.querySelector('img').src)">
-        <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17.jpeg" alt="BCB Logging recent job photo 12">
-      </figure>
+    <h1>Our work</h1>
+    <p>Recent jobs and firewood ready to go out. Tap a photo to see it full size.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="gallery">
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1752.JPG" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1752.JPG" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1464%20(1).JPG" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1464%20(1).JPG" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1758%20(1).JPG" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1758%20(1).JPG" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_2236%20(1).JPG" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_2236%20(1).JPG" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59%20(1).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59%20(1).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59.jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.46.59.jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(1).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(1).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(2).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(2).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00.jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00.jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.48.30.jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.48.30.jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.52.17.jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.52.17.jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(1).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(1).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(2).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(2).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(3).jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17%20(3).jpeg" alt="BCB Logging job photo" loading="lazy"></a>
+      <a href="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17.jpeg" target="_blank" rel="noopener"><img src="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.53.17.jpeg" alt="BCB Logging job photo" loading="lazy"></a>
     </div>
   </div>
 </section>
 
-<section class="contact-section">
-  <div class="wrap contact-compact reveal">
-    <span class="eyebrow">Get in touch</span>
-    <h2>We'd love to hear from you</h2>
-    <p class="sub">Questions about a job or an order? Send a message and we'll get back to you.</p>
-    <form id="contactForm" action="https://formspree.io/f/xrenzvbz" method="POST">
-      <label for="contactEmail">Your email</label>
-      <input type="email" id="contactEmail" name="email" required>
-      <label for="contactMessage">Your message</label>
-      <textarea id="contactMessage" name="message" required></textarea>
-      <button type="submit" class="btn btn-outline">Send message</button>
-      <p id="contactStatus"></p>
-    </form>
-    <div class="contact-links">
-      <a href="tel:07340215920">07340 215920</a>
-      <a href="mailto:bcb.logging2025@gmail.com">bcb.logging2025@gmail.com</a>
-      <a href="https://wa.me/441454218100">WhatsApp</a>
+<section class="section section-alt">
+  <div class="wrap help-strip">
+    <div>
+      <h2>Questions first?</h2>
+      <p>Ring or WhatsApp us and we'll talk it through.</p>
+    </div>
+    <div class="help-actions">
+      <a href="tel:07340215920" class="btn btn-primary">Call 07340 215920</a>
+      <a href="https://wa.me/441454218100" class="btn btn-secondary">WhatsApp</a>
     </div>
   </div>
 </section>
+</main>
 
-<footer>
-  <div class="wrap footer-inner">
-    <span class="brand-text" style="color:#fff;">BCB Logging<small style="color:var(--ember)">Timber & Firewood</small></span>
-    <div class="foot-links">
-      <a href="index.html">Home</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="firewood.html">Firewood</a>
-      <a href="order.html">Order</a>
-      <a href="book-services.html">Book Services</a>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">BCB Logging</p>
+      <p>Firewood and tree work in Gloucestershire, Wiltshire, Hampshire and Northumberland.</p>
     </div>
+    <div>
+      <p class="footer-head">Contact</p>
+      <p><a href="tel:07340215920">07340 215920</a><br><a href="https://wa.me/441454218100">WhatsApp</a><br><a href="mailto:bcb.logging2025@gmail.com">bcb.logging2025@gmail.com</a></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <p class="footer-head">Pages</p>
+        <a href="index.html">Home</a>
+        <a href="firewood.html">Firewood</a>
+        <a href="book-services.html">Tree work</a>
+        <a href="gallery.html">Our work</a>
+        <a href="order.html">Order firewood</a>
+    </nav>
   </div>
-  <div class="wrap foot-bottom">© <span id="year"></span> BCB Logging — Gloucestershire · Wiltshire · Hampshire · Northumberland</div>
+  <div class="wrap footer-bottom">&copy; <span id="year"></span> BCB Logging</div>
 </footer>
 
 <script src="shared.js"></script>

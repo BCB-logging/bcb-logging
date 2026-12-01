@@ -157,7 +157,7 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     return;
   }
 
-  statusEl.style.color = 'var(--ink-soft)';
+  statusEl.style.color = 'var(--muted)';
   statusEl.textContent = 'Checking availability...';
 
   const counts = await getDateCounts();
