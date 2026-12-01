@@ -1,101 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Firewood pricing from BCB Logging — ton bags and cubic metres of seasoned mixed hardwood.">
-<title>BCB Logging | Firewood</title>
+<meta name="description" content="Seasoned mixed hardwood firewood prices from BCB Logging. Ton bags and cubic metres, tipped or stacked.">
+<title>Firewood prices | BCB Logging</title>
 <link rel="icon" href="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="site-header">
-  <div class="nav-inner">
+  <div class="wrap header-inner">
     <a href="index.html" class="brand">
-      <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" alt="BCB Logging logo">
-      <span class="brand-text">BCB Logging<small>Timber & Firewood</small></span>
+      <img src="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" alt="" width="44" height="44">
+      <span>BCB Logging</span>
     </a>
-    <a href="tel:07340215920" class="nav-call" aria-label="Call us on 07340 215920"><span class="nav-call-short">Call</span><span class="nav-call-long">07340 215920</span></a>
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="nav-links" id="navLinks">
-      <a href="index.html">Home</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="firewood.html" class="active">Firewood</a>
-      <a href="order.html" class="nav-cta">Order</a>
-      <a href="book-services.html">Book Services</a>
+    <nav class="nav" id="navLinks" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="firewood.html" aria-current="page">Firewood</a>
+        <a href="book-services.html">Tree work</a>
+        <a href="gallery.html">Our work</a>
+        <a href="order.html" class="nav-mobile-only">Order firewood</a>
     </nav>
+    <div class="header-actions">
+      <a href="tel:07340215920" class="header-phone">07340 215920</a>
+      <a href="tel:07340215920" class="header-call" aria-label="Call 07340 215920">Call</a>
+      <a href="order.html" class="btn btn-primary btn-small">Order firewood</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    </div>
   </div>
 </header>
 
-<section>
+<main>
+<section class="page-head">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Firewood pricing</span>
-      <h2>Mixed hardwood — Oak, Ash, Cherry.</h2>
-      <p>Choose loose delivery or have it stacked neatly at your home.</p>
-    </div>
-    <div class="pricing-grid reveal">
-      <div class="price-card">
-        <h3>Ton Bags</h3>
-        <div class="sub">Approx. 0.6m³ per bag</div>
-        <div class="price-row"><span class="label">Loose</span><span class="amount">£75</span></div>
-        <div class="price-row"><span class="label">Stacked at your home</span><span class="amount">£90</span></div>
-      </div>
-      <div class="price-card">
-        <h3>Cubic Metres</h3>
-        <div class="sub">Sold per loose cubic metre</div>
-        <div class="price-row"><span class="label">Loose</span><span class="amount">£120</span></div>
-        <div class="price-row"><span class="label">Stacked at your home</span><span class="amount">£140</span></div>
-      </div>
-    </div>
-    <div class="assurances reveal">
-      <span><span class="ring-icon"></span> Free local delivery</span>
-      <span><span class="ring-icon"></span> Clean, seasoned logs</span>
-      <span><span class="ring-icon"></span> Stacking within 10 metres of drop-off</span>
-    </div>
-    <div class="reveal" style="margin-top:36px;">
-      <a href="order.html" class="btn btn-primary">Order firewood</a>
-    </div>
+    <h1>Firewood</h1>
+    <p>Seasoned mixed hardwood: oak, ash and cherry.</p>
   </div>
 </section>
 
-<section class="contact-section">
-  <div class="wrap contact-compact reveal">
-    <span class="eyebrow">Get in touch</span>
-    <h2>We'd love to hear from you</h2>
-    <p class="sub">Questions about a job or an order? Send a message and we'll get back to you.</p>
-    <form id="contactForm" action="https://formspree.io/f/xrenzvbz" method="POST">
-      <label for="contactEmail">Your email</label>
-      <input type="email" id="contactEmail" name="email" required>
-      <label for="contactMessage">Your message</label>
-      <textarea id="contactMessage" name="message" required></textarea>
-      <button type="submit" class="btn btn-outline">Send message</button>
-      <p id="contactStatus"></p>
-    </form>
-    <div class="contact-links">
-      <a href="tel:07340215920">07340 215920</a>
-      <a href="mailto:bcb.logging2025@gmail.com">bcb.logging2025@gmail.com</a>
-      <a href="https://wa.me/441454218100">WhatsApp</a>
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <h2>Prices</h2>
+      <table class="price-table">
+        <thead><tr><th scope="col"></th><th scope="col">Loose</th><th scope="col">Stacked</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ton bag <span>about 0.6m³</span></th><td>£75</td><td>£90</td></tr>
+          <tr><th scope="row">Cubic metre <span>loose measure</span></th><td>£120</td><td>£140</td></tr>
+        </tbody>
+      </table>
+      <ul class="ticks">
+        <li>Free local delivery</li>
+        <li>Stacking within 10 metres of where we drop off</li>
+        <li>Pay by card</li>
+      </ul>
+      <div class="actions">
+        <a href="order.html" class="btn btn-primary btn-large">Order firewood</a>
+      </div>
     </div>
+    <img class="split-img" src="https://raw.githubusercontent.com/Hshc201/main-image/main/IMG_1758%20(1).JPG" alt="Splitting and stacking a felled log" loading="lazy">
   </div>
 </section>
 
-<footer>
-  <div class="wrap footer-inner">
-    <span class="brand-text" style="color:#fff;">BCB Logging<small style="color:var(--ember)">Timber & Firewood</small></span>
-    <div class="foot-links">
-      <a href="index.html">Home</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="firewood.html">Firewood</a>
-      <a href="order.html">Order</a>
-      <a href="book-services.html">Book Services</a>
+<section class="section section-alt">
+  <div class="wrap narrow">
+    <h2>How ordering works</h2>
+    <ol class="steps">
+      <li><strong>Choose your logs and a date.</strong> Pick from the delivery days we have free on the order form.</li>
+      <li><strong>We confirm by email.</strong> We'll email you once your order has gone through.</li>
+      <li><strong>We deliver.</strong> Loose or stacked, whichever you chose. Payment is by card.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap help-strip">
+    <div>
+      <h2>Questions first?</h2>
+      <p>Ring or WhatsApp us and we'll talk it through.</p>
+    </div>
+    <div class="help-actions">
+      <a href="tel:07340215920" class="btn btn-primary">Call 07340 215920</a>
+      <a href="https://wa.me/441454218100" class="btn btn-secondary">WhatsApp</a>
     </div>
   </div>
-  <div class="wrap foot-bottom">© <span id="year"></span> BCB Logging — Gloucestershire · Wiltshire · Hampshire · Northumberland</div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">BCB Logging</p>
+      <p>Firewood and tree work in Gloucestershire, Wiltshire, Hampshire and Northumberland.</p>
+    </div>
+    <div>
+      <p class="footer-head">Contact</p>
+      <p><a href="tel:07340215920">07340 215920</a><br><a href="https://wa.me/441454218100">WhatsApp</a><br><a href="mailto:bcb.logging2025@gmail.com">bcb.logging2025@gmail.com</a></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <p class="footer-head">Pages</p>
+        <a href="index.html">Home</a>
+        <a href="firewood.html">Firewood</a>
+        <a href="book-services.html">Tree work</a>
+        <a href="gallery.html">Our work</a>
+        <a href="order.html">Order firewood</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">&copy; <span id="year"></span> BCB Logging</div>
 </footer>
 
 <script src="shared.js"></script>

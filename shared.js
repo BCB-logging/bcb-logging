@@ -7,21 +7,6 @@ navToggle.addEventListener('click', () => {
   navToggle.setAttribute('aria-expanded', open);
 });
 
-const revealEls = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
-  revealEls.forEach(el => io.observe(el));
-} else {
-  revealEls.forEach(el => el.classList.add('in'));
-}
-
 // Contact form — stays on page instead of redirecting to Formspree's page
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
@@ -29,7 +14,7 @@ if (contactForm) {
     e.preventDefault();
     const form = e.target;
     const statusEl = document.getElementById('contactStatus');
-    statusEl.style.color = 'var(--forest)';
+    statusEl.style.color = 'var(--muted)';
     statusEl.textContent = 'Sending...';
 
     try {
