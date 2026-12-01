@@ -1,5 +1,26 @@
 const MAX_DELIVERIES_PER_DAY = 5;
 
+const PRICES = {
+  'Ton Bag - Loose': 75,
+  'Ton Bag - Stacked': 90,
+  'Cubic Metre - Loose': 120,
+  'Cubic Metre - Stacked': 140
+};
+
+function updateTotal() {
+  const typeSelect = document.getElementById('woodType');
+  const qty = Math.max(1, parseInt(document.getElementById('quantity').value, 10) || 1);
+  const price = PRICES[typeSelect.value] || 0;
+  const label = typeSelect.options[typeSelect.selectedIndex].textContent.replace(/\s*\(.*\)\s*$/, '');
+  document.getElementById('orderTotal').textContent = '£' + (price * qty);
+  document.getElementById('orderTotalDetail').textContent = `${qty} × ${label} at £${price} each`;
+}
+
+function updateSubmitState() {
+  document.getElementById('orderSubmit').disabled = !document.getElementById('deliveryDate').value;
+}
+
+
 const SHEETDB_BASE = 'https://sheetdb.io/api/v1/uk1qgq5w9423u';
 const FIREWOOD_ORDERS_ENDPOINT = `${SHEETDB_BASE}?sheet=FirewoodDelivery`;
 const FIREWOOD_AVAILABILITY_ENDPOINT = `${SHEETDB_BASE}?sheet=FirewoodAvailability`;
@@ -81,7 +102,8 @@ async function getDateCounts() {
 
 async function populateDates() {
   const select = document.getElementById('deliveryDate');
-  select.innerHTML = '<option disabled selected>Loading available dates...</option>';
+  select.innerHTML = '<option value="" disabled selected>Loading available dates...</option>';
+  updateSubmitState();
 
   const today = new Date();
   today.setHours(0,0,0,0);
@@ -95,11 +117,20 @@ async function populateDates() {
 
   if (openDates.length === 0) {
     const opt = document.createElement('option');
+    opt.value = '';
     opt.textContent = 'No dates currently available — please call us';
     opt.disabled = true;
+    opt.selected = true;
     select.appendChild(opt);
+    updateSubmitState();
     return;
   }
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Choose a delivery date';
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
   openDates.forEach(dateStr => {
     const opt = document.createElement('option');
     opt.value = dateStr;
@@ -108,20 +139,30 @@ async function populateDates() {
     opt.textContent = formatDateLabel(dateStr) + slotNote;
     select.appendChild(opt);
   });
+  updateSubmitState();
 }
 populateDates();
+updateTotal();
+document.getElementById('woodType').addEventListener('change', updateTotal);
+document.getElementById('quantity').addEventListener('input', updateTotal);
+document.getElementById('deliveryDate').addEventListener('change', updateSubmitState);
 
 document.getElementById('orderForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   const statusEl = document.getElementById('orderStatus');
   const chosenDate = document.getElementById('deliveryDate').value;
+  if (!chosenDate) {
+    statusEl.style.color = '#B23A2E';
+    statusEl.textContent = 'Please choose a delivery date first.';
+    return;
+  }
 
-  statusEl.style.color = 'var(--parchment-2)';
+  statusEl.style.color = 'var(--ink-soft)';
   statusEl.textContent = 'Checking availability...';
 
   const counts = await getDateCounts();
   if ((counts[chosenDate] || 0) >= MAX_DELIVERIES_PER_DAY) {
-    statusEl.style.color = '#EFC0B0';
+    statusEl.style.color = '#B23A2E';
     statusEl.textContent = 'Sorry, that date just filled up. Please pick another date.';
     await populateDates();
     return;
@@ -148,12 +189,13 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     });
     if (!response.ok) throw new Error('Request failed');
 
-    statusEl.style.color = '#B7D9A8';
-    statusEl.textContent = 'Order placed! We will confirm your delivery shortly.';
+    statusEl.style.color = '#3E7A3E';
+    statusEl.textContent = "Thanks, your order has been sent! We'll email you once it has gone through.";
     document.getElementById('orderForm').reset();
+    updateTotal();
     populateDates();
   } catch (err) {
-    statusEl.style.color = '#EFC0B0';
+    statusEl.style.color = '#B23A2E';
     statusEl.textContent = 'Something went wrong sending your order — please call or WhatsApp us instead.';
   }
 });
