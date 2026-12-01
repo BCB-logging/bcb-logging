@@ -33,6 +33,10 @@ function normalizeDate(value) {
   return null;
 }
 
+function updateBookingSubmitState() {
+  document.getElementById('bookingSubmit').disabled = !document.getElementById('jobDate').value;
+}
+
 function getFieldByName(row, name) {
   const key = Object.keys(row).find(k => k.replace(/\s+/g, '').toLowerCase() === name.toLowerCase());
   return key ? row[key] : null;
@@ -40,7 +44,8 @@ function getFieldByName(row, name) {
 
 async function populateBookingDates() {
   const select = document.getElementById('jobDate');
-  select.innerHTML = '<option disabled selected>Loading available dates...</option>';
+  select.innerHTML = '<option value="" disabled selected>Loading available dates...</option>';
+  updateBookingSubmitState();
 
   try {
     const res = await fetch(LOGGING_AVAILABILITY_ENDPOINT);
@@ -58,28 +63,45 @@ async function populateBookingDates() {
 
     if (dates.length === 0) {
       const opt = document.createElement('option');
+      opt.value = '';
       opt.textContent = 'No dates currently available — please call us';
       opt.disabled = true;
+      opt.selected = true;
       select.appendChild(opt);
+      updateBookingSubmitState();
       return;
     }
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Choose a date';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
     dates.forEach(dateStr => {
       const opt = document.createElement('option');
       opt.value = dateStr;
       opt.textContent = formatDateLabel(dateStr);
       select.appendChild(opt);
     });
+    updateBookingSubmitState();
   } catch (err) {
     console.error('Could not load logging availability:', err);
-    select.innerHTML = '<option disabled selected>Could not load dates — please call us</option>';
+    select.innerHTML = '<option value="" disabled selected>Could not load dates — please call us</option>';
+    updateBookingSubmitState();
   }
 }
 populateBookingDates();
+document.getElementById('jobDate').addEventListener('change', updateBookingSubmitState);
 
 document.getElementById('bookingForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   const statusEl = document.getElementById('bookingStatus');
-  statusEl.style.color = 'var(--parchment-2)';
+  if (!document.getElementById('jobDate').value) {
+    statusEl.style.color = '#B23A2E';
+    statusEl.textContent = 'Please choose a date first.';
+    return;
+  }
+  statusEl.style.color = 'var(--ink-soft)';
   statusEl.textContent = 'Sending request...';
 
   const job = {
@@ -100,12 +122,12 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     });
     if (!response.ok) throw new Error('Request failed');
 
-    statusEl.style.color = '#B7D9A8';
+    statusEl.style.color = '#3E7A3E';
     statusEl.textContent = 'Request sent! We will confirm the details and price shortly.';
     document.getElementById('bookingForm').reset();
     populateBookingDates();
   } catch (err) {
-    statusEl.style.color = '#EFC0B0';
+    statusEl.style.color = '#B23A2E';
     statusEl.textContent = 'Something went wrong — please call or WhatsApp us instead.';
   }
 });
