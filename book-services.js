@@ -64,7 +64,7 @@ async function populateBookingDates() {
     if (dates.length === 0) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = 'No dates currently available — please call us';
+      opt.textContent = 'No dates free at the moment, please message us';
       opt.disabled = true;
       opt.selected = true;
       select.appendChild(opt);
@@ -86,7 +86,7 @@ async function populateBookingDates() {
     updateBookingSubmitState();
   } catch (err) {
     console.error('Could not load logging availability:', err);
-    select.innerHTML = '<option value="" disabled selected>Could not load dates — please call us</option>';
+    select.innerHTML = '<option value="" disabled selected>Could not load dates, please message us</option>';
     updateBookingSubmitState();
   }
 }
@@ -128,6 +128,6 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     populateBookingDates();
   } catch (err) {
     statusEl.style.color = '#B23A2E';
-    statusEl.textContent = 'Something went wrong — please call or WhatsApp us instead.';
+    statusEl.textContent = 'Something went wrong. Please WhatsApp or email us instead.';
   }
 });
