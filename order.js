@@ -2,18 +2,67 @@ const MAX_DELIVERIES_PER_DAY = 5;
 
 // Prices per ton bag or cubic metre. Stacking is a flat extra per unit.
 const SIZES = {
-  'Ton Bag': { label: 'Ton bag', note: 'about 0.6m³', price: 85 },
-  'Cubic Metre': { label: 'Cubic metre', note: 'loose measure', price: 135 }
+  'Ton Bag': {
+    label: 'Ton bag', note: 'about 0.6m³', price: 85,
+    img: 'https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg',
+    tip: 'A bulk bag holding about 0.6m³ of split, seasoned hardwood. Handy if you have less room to store logs.'
+  },
+  'Cubic Metre': {
+    label: 'Cubic metre', note: 'loose measure', price: 135,
+    img: 'https://images.unsplash.com/photo-1608407603352-00fb71c36ac3?w=500&q=70&auto=format&fit=crop',
+    tip: 'A full cubic metre of split hardwood, measured loose. That is about one and two-thirds ton bags.'
+  }
 };
 const STACKING_FEE = 20;
+const STACK_OPTIONS = {
+  Loose: {
+    label: 'Loose', note: 'tipped on your drive',
+    img: 'https://images.unsplash.com/photo-1603223160282-82eedefb1d5e?w=500&q=70&auto=format&fit=crop',
+    tip: 'We tip the logs on your drive, as close to where you want them as we can get.'
+  },
+  Stacked: {
+    label: 'Stacked', note: `+£${STACKING_FEE} each`,
+    img: 'https://images.unsplash.com/photo-1662832517645-9262764e2f5e?w=500&q=70&auto=format&fit=crop',
+    tip: 'We stack the logs neatly for you, up to 10 metres from where we drop off.'
+  }
+};
+
+// Volume discount on the logs, by the total number of ton bags and cubic metres.
+// Highest matching tier wins. Set to [] to switch discounts off.
+const VOLUME_DISCOUNTS = [
+  { minUnits: 3, percent: 5 },
+  { minUnits: 5, percent: 10 }
+];
+
+// Extras added to a delivery. Prices are typical online prices plus 50%
+// (Dec 2026). price: null shows "price confirmed by email" and leaves it out of the total.
+const EXTRAS = {
+  Kindling: {
+    label: 'Kindling', unit: 'bag (about 3kg)', price: 7,
+    img: 'https://images.unsplash.com/photo-1550021808-6d54caee2389?w=500&q=70&auto=format&fit=crop',
+    tip: 'Dry, thin-split kindling to get your fire going first time.'
+  },
+  Firelighters: {
+    label: 'Firelighters', unit: 'box of 30', price: 6,
+    img: 'https://images.unsplash.com/photo-1580033151115-bc4e13704bb6?w=500&q=70&auto=format&fit=crop',
+    tip: 'Firelighters for a quick, easy start in a wood burner or open fire.'
+  }
+};
 
 // Delivery area: about 25 minutes' drive from the yard (SP5 1NU).
 const BASE = { lat: 51.055055, lng: -1.616223 };
 const MAX_DRIVE_MINUTES = 25;
+const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/;
 
 let itemCount = 0;
-let postcodeOk = false;     // true once the postcode is checked and in range
+let postcodeState = 'unknown';   // unknown | checking | ok | bad
 let checkedPostcode = '';
+let postcodePlace = null;        // { lat, lng, town }
+let postcodeCheck = null;        // the running check, so submit can wait for it
+
+function tipButton(text) {
+  return `<span class="tip" tabindex="0" role="note" aria-label="${text}" data-tip="${text}">i</span>`;
+}
 
 function itemPrice(item) {
   return SIZES[item.size].price + (item.stacked ? STACKING_FEE : 0);
@@ -31,6 +80,44 @@ function readItems() {
   }));
 }
 
+function readExtras() {
+  return [...document.querySelectorAll('.extra')].map(el => ({
+    key: el.dataset.key,
+    qty: Math.max(0, parseInt(el.querySelector('.qty-input').value, 10) || 0)
+  })).filter(x => x.qty > 0);
+}
+
+function choiceCard(name, value, opt, checked, role) {
+  return `
+    <label class="choice choice-photo">
+      <input type="radio" name="${name}" value="${value}" data-role="${role}" ${checked ? 'checked' : ''}>
+      <span>
+        <img src="${opt.img}" alt="" loading="lazy">
+        <strong>${opt.label} ${tipButton(opt.tip)}</strong>
+        <small>${opt.note}</small>
+        ${opt.price ? `<b class="choice-price">£${opt.price}</b>` : ''}
+      </span>
+    </label>`;
+}
+
+function stepper(min, max, value, label) {
+  return `
+    <div class="stepper">
+      <button type="button" class="step" data-step="-1" aria-label="One fewer">−</button>
+      <input type="number" class="qty-input" min="${min}" max="${max}" value="${value}" aria-label="${label}" inputmode="numeric">
+      <button type="button" class="step" data-step="1" aria-label="One more">+</button>
+    </div>`;
+}
+
+function wireStepper(el, onChange) {
+  const input = el.querySelector('.qty-input');
+  el.querySelectorAll('.step').forEach(btn => btn.addEventListener('click', () => {
+    const v = (parseInt(input.value, 10) || 0) + Number(btn.dataset.step);
+    input.value = Math.min(Number(input.max), Math.max(Number(input.min), v));
+    onChange();
+  }));
+}
+
 function addItem() {
   itemCount += 1;
   const id = itemCount;
@@ -42,40 +129,38 @@ function addItem() {
       <button type="button" class="item-remove" aria-label="Remove this item">Remove</button>
     </div>
     <div class="choice-group" role="radiogroup" aria-label="Size">
-      ${Object.entries(SIZES).map(([key, s], i) => `
-        <label class="choice">
-          <input type="radio" name="size${id}" value="${key}" data-role="size" ${i === 0 ? 'checked' : ''}>
-          <span><strong>${s.label}</strong><small>${s.note}</small><b class="choice-price">£${s.price}</b></span>
-        </label>`).join('')}
+      ${Object.entries(SIZES).map(([key, s], i) => choiceCard('size' + id, key, s, i === 0, 'size')).join('')}
     </div>
     <div class="choice-group" role="radiogroup" aria-label="Loose or stacked">
-      <label class="choice">
-        <input type="radio" name="stack${id}" value="Loose" data-role="stack" checked>
-        <span><strong>Loose</strong><small>tipped on your drive</small></span>
-      </label>
-      <label class="choice">
-        <input type="radio" name="stack${id}" value="Stacked" data-role="stack">
-        <span><strong>Stacked</strong><small>+£${STACKING_FEE} each</small></span>
-      </label>
+      ${Object.entries(STACK_OPTIONS).map(([key, s], i) => choiceCard('stack' + id, key, s, i === 0, 'stack')).join('')}
     </div>
     <div class="qty-row">
       <span>How many?</span>
-      <div class="stepper">
-        <button type="button" class="step" data-step="-1" aria-label="One fewer">−</button>
-        <input type="number" class="qty-input" min="1" max="20" value="1" aria-label="Quantity" inputmode="numeric">
-        <button type="button" class="step" data-step="1" aria-label="One more">+</button>
-      </div>
+      ${stepper(1, 20, 1, 'Quantity')}
     </div>`;
   el.querySelector('.item-remove').addEventListener('click', () => { el.remove(); refreshItems(); });
-  el.querySelectorAll('.step').forEach(btn => btn.addEventListener('click', () => {
-    const input = el.querySelector('.qty-input');
-    input.value = Math.min(20, Math.max(1, (parseInt(input.value, 10) || 1) + Number(btn.dataset.step)));
-    updateTotal();
-  }));
+  wireStepper(el, updateTotal);
   el.addEventListener('change', updateTotal);
   el.addEventListener('input', updateTotal);
   document.getElementById('orderItems').appendChild(el);
   refreshItems();
+}
+
+function renderExtras() {
+  const box = document.getElementById('orderExtras');
+  box.innerHTML = Object.entries(EXTRAS).map(([key, x]) => `
+    <div class="extra" data-key="${key}">
+      <img src="${x.img}" alt="" loading="lazy">
+      <div class="extra-text">
+        <strong>${x.label} ${tipButton(x.tip)}</strong>
+        <small>${x.price ? `£${x.price} a ${x.unit}` : `Per ${x.unit}, price confirmed by email`}</small>
+      </div>
+      ${stepper(0, 20, 0, x.label)}
+    </div>`).join('');
+  box.querySelectorAll('.extra').forEach(el => {
+    wireStepper(el, updateTotal);
+    el.addEventListener('input', updateTotal);
+  });
 }
 
 function refreshItems() {
@@ -88,23 +173,53 @@ function refreshItems() {
   updateTotal();
 }
 
-function updateTotal() {
+function discountFor(units) {
+  return VOLUME_DISCOUNTS.filter(t => units >= t.minUnits).sort((a, b) => b.percent - a.percent)[0] || null;
+}
+
+function calcOrder() {
   const items = readItems();
-  const lines = document.getElementById('orderLines');
-  lines.innerHTML = '';
-  let total = 0;
+  const extras = readExtras();
+  const lines = [];
+  let logs = 0;
   items.forEach(item => {
     const lineTotal = itemPrice(item) * item.qty;
-    total += lineTotal;
-    const li = document.createElement('li');
-    li.innerHTML = `<span>${item.qty} × ${SIZES[item.size].label.toLowerCase()}, ${item.stacked ? 'stacked' : 'loose'}</span><span>£${lineTotal}</span>`;
-    lines.appendChild(li);
+    logs += lineTotal;
+    lines.push([`${item.qty} × ${SIZES[item.size].label.toLowerCase()}, ${item.stacked ? 'stacked' : 'loose'}`, '£' + lineTotal]);
   });
-  document.getElementById('orderTotal').textContent = '£' + total;
+  const units = items.reduce((n, i) => n + i.qty, 0);
+  const tier = discountFor(units);
+  const discount = tier ? Math.round(logs * tier.percent / 100) : 0;
+  if (discount) lines.push([`Volume discount (${tier.percent}% off ${tier.minUnits}+)`, '−£' + discount, 'saving']);
+  let extrasTotal = 0;
+  extras.forEach(x => {
+    const def = EXTRAS[x.key];
+    if (def.price) { extrasTotal += def.price * x.qty; lines.push([`${x.qty} × ${def.label.toLowerCase()}`, '£' + def.price * x.qty]); }
+    else lines.push([`${x.qty} × ${def.label.toLowerCase()}`, 'TBC']);
+  });
+  // Nudge towards the next discount tier.
+  const next = VOLUME_DISCOUNTS.filter(t => t.minUnits > units).sort((a, b) => a.minUnits - b.minUnits)[0];
+  const nudge = next ? `Add ${next.minUnits - units} more and save ${next.percent}% on your logs.` : '';
+  return { items, extras, lines, units, discount, tier, total: logs - discount + extrasTotal, nudge };
+}
+
+function updateTotal() {
+  const o = calcOrder();
+  const ul = document.getElementById('orderLines');
+  ul.innerHTML = '';
+  o.lines.forEach(([label, price, cls]) => {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    li.innerHTML = `<span>${label}</span><span>${price}</span>`;
+    ul.appendChild(li);
+  });
+  document.getElementById('orderTotal').textContent = '£' + o.total;
+  document.getElementById('discountNudge').textContent = o.nudge;
+  document.getElementById('discountNudge').hidden = !o.nudge;
 }
 
 function updateSubmitState() {
-  document.getElementById('orderSubmit').disabled = !document.getElementById('deliveryDate').value || !postcodeOk;
+  document.getElementById('orderSubmit').disabled = !document.getElementById('deliveryDate').value || postcodeState === 'bad';
 }
 
 function normalisePostcode(value) {
@@ -126,14 +241,20 @@ function crowKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function checkPostcode() {
+function checkPostcode() {
   const input = document.getElementById('custPostcode');
   const pc = normalisePostcode(input.value);
-  if (!pc) { postcodeOk = false; setPostcodeStatus('', ''); updateSubmitState(); return; }
-  if (pc === checkedPostcode) return;
+  if (!pc) { postcodeState = 'unknown'; checkedPostcode = ''; setPostcodeStatus('', ''); updateSubmitState(); return Promise.resolve(); }
+  if (pc === checkedPostcode && postcodeCheck) return postcodeCheck;
   input.value = pc;
   checkedPostcode = pc;
-  postcodeOk = false;
+  postcodeCheck = runPostcodeCheck(pc);
+  return postcodeCheck;
+}
+
+async function runPostcodeCheck(pc) {
+  postcodeState = 'checking';
+  postcodePlace = null;
   updateSubmitState();
   setPostcodeStatus('Checking your postcode...', '');
 
@@ -141,15 +262,19 @@ async function checkPostcode() {
   try {
     const res = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(pc));
     const data = await res.json();
+    if (pc !== checkedPostcode) return;
     if (!data.result) {
+      postcodeState = 'bad';
       setPostcodeStatus("We couldn't find that postcode. Please check it and try again.", 'bad');
-      checkedPostcode = '';
+      updateSubmitState();
       return;
     }
-    place = { lat: data.result.latitude, lng: data.result.longitude };
+    const r = data.result;
+    place = { lat: r.latitude, lng: r.longitude, town: r.parish && !/unparished/i.test(r.parish) ? r.parish : (r.admin_ward || r.admin_district || '') };
   } catch (err) {
     // Lookup service down: let the order through and we'll check by hand.
-    postcodeOk = true;
+    if (pc !== checkedPostcode) return;
+    postcodeState = 'ok';
     setPostcodeStatus("We couldn't check your postcode right now. You can still order and we'll confirm we can reach you.", '');
     updateSubmitState();
     return;
@@ -162,16 +287,70 @@ async function checkPostcode() {
     if (route.code === 'Ok') minutes = Math.round(route.routes[0].duration / 60);
   } catch (err) { /* fall back below */ }
 
+  if (pc !== checkedPostcode) return; // changed while we were checking
   const inRange = minutes !== null ? minutes <= MAX_DRIVE_MINUTES : crowKm(BASE, place) <= 20;
-  if (pc !== checkedPostcode) return; // user changed it meanwhile
+  postcodePlace = place;
   if (inRange) {
-    postcodeOk = true;
-    setPostcodeStatus('Good news, we deliver to ' + pc + '.', 'good');
+    postcodeState = 'ok';
+    setPostcodeStatus(`Good news, we deliver to ${pc}${place.town ? ' (' + place.town + ')' : ''}.`, 'good');
   } else {
-    postcodeOk = false;
+    postcodeState = 'bad';
     setPostcodeStatus("Sorry, " + pc + " is outside our delivery area (about 25 minutes' drive from us). Message us on WhatsApp and we'll see what we can do.", 'bad');
   }
   updateSubmitState();
+}
+
+// ---- Address finder (OpenStreetMap search via Photon) ----
+// Suggests streets near the customer's postcode (or near us if no postcode yet).
+// A house number typed at the start is kept.
+let addressTimer = null;
+let addressAbort = null;
+
+function closeSuggestions() {
+  const list = document.getElementById('addressSuggestions');
+  list.hidden = true;
+  list.innerHTML = '';
+  document.getElementById('custAddress').setAttribute('aria-expanded', 'false');
+}
+
+async function findAddresses() {
+  const input = document.getElementById('custAddress');
+  const q = input.value.trim();
+  const words = q.replace(/^\d+[a-z]?\s*,?\s*/i, '');
+  if (words.length < 3) { closeSuggestions(); return; }
+  const near = postcodePlace || BASE;
+  if (addressAbort) addressAbort.abort();
+  addressAbort = new AbortController();
+  try {
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${near.lat}&lon=${near.lng}&limit=6&lang=en&bbox=-2.3,50.7,-1.0,51.4`;
+    const data = await fetch(url, { signal: addressAbort.signal }).then(r => r.json());
+    const seen = new Set();
+    const results = data.features.map(f => f.properties).filter(p => p.countrycode === 'GB').map(p => {
+      const street = p.street || (p.type === 'street' ? p.name : '');
+      const number = p.housenumber || '';
+      const place = p.city || p.district || p.county || '';
+      const line = [number, street].filter(Boolean).join(' ') || p.name;
+      return { line, place, text: [line, place].filter(Boolean).join(', ') };
+    }).filter(r => r.line && !seen.has(r.text) && seen.add(r.text)).slice(0, 5);
+    const list = document.getElementById('addressSuggestions');
+    if (!results.length) { closeSuggestions(); return; }
+    const typedNumber = (q.match(/^(\d+[a-z]?)\b/i) || [])[1];
+    list.innerHTML = '';
+    results.forEach(r => {
+      const value = typedNumber && !/^\d/.test(r.line) ? `${typedNumber} ${r.text}` : r.text;
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.textContent = value;
+      li.addEventListener('mousedown', e => { e.preventDefault(); input.value = value; closeSuggestions(); });
+      li.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.value = value; closeSuggestions(); input.focus(); } });
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  } catch (err) {
+    if (err.name !== 'AbortError') closeSuggestions();
+  }
 }
 
 const SHEETDB_BASE = 'https://sheetdb.io/api/v1/uk1qgq5w9423u';
@@ -296,19 +475,53 @@ async function populateDates() {
 }
 populateDates();
 addItem();
+renderExtras();
+updateTotal();
 document.getElementById('addItem').addEventListener('click', addItem);
 document.getElementById('deliveryDate').addEventListener('change', updateSubmitState);
 document.getElementById('checkPostcode').addEventListener('click', checkPostcode);
-document.getElementById('custPostcode').addEventListener('blur', checkPostcode);
-document.getElementById('custPostcode').addEventListener('input', () => {
-  if (normalisePostcode(document.getElementById('custPostcode').value) !== checkedPostcode) {
-    postcodeOk = false;
+
+const postcodeInput = document.getElementById('custPostcode');
+let postcodeTimer = null;
+postcodeInput.addEventListener('blur', checkPostcode);
+// Browser autofill fills the box without a blur, so check as soon as the
+// box holds a full postcode, whether it was typed, pasted or autofilled.
+['input', 'change'].forEach(evt => postcodeInput.addEventListener(evt, () => {
+  const pc = normalisePostcode(postcodeInput.value);
+  if (pc !== checkedPostcode) {
+    postcodeState = 'unknown';
+    postcodeCheck = null;
     setPostcodeStatus('', '');
     updateSubmitState();
   }
-});
-document.getElementById('custPostcode').addEventListener('keydown', e => {
+  clearTimeout(postcodeTimer);
+  if (FULL_POSTCODE.test(pc) && pc !== checkedPostcode) postcodeTimer = setTimeout(checkPostcode, 400);
+}));
+postcodeInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); checkPostcode(); }
+});
+// Autofill can fill the form before our listeners run; check what's there.
+window.addEventListener('load', () => setTimeout(() => {
+  if (FULL_POSTCODE.test(normalisePostcode(postcodeInput.value))) checkPostcode();
+}, 500));
+
+const addressInput = document.getElementById('custAddress');
+addressInput.addEventListener('input', e => {
+  // Autofill sets the whole address at once; don't pop suggestions over it.
+  if (e.inputType === undefined || e.inputType === 'insertReplacementText') { closeSuggestions(); return; }
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(findAddresses, 300);
+});
+addressInput.addEventListener('blur', () => setTimeout(closeSuggestions, 150));
+addressInput.addEventListener('keydown', e => {
+  const list = document.getElementById('addressSuggestions');
+  if (e.key === 'ArrowDown' && !list.hidden) { e.preventDefault(); list.firstElementChild.focus(); }
+  if (e.key === 'Escape') closeSuggestions();
+});
+document.getElementById('addressSuggestions').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' && e.target.nextElementSibling) { e.preventDefault(); e.target.nextElementSibling.focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); (e.target.previousElementSibling || addressInput).focus(); }
+  if (e.key === 'Escape') { closeSuggestions(); addressInput.focus(); }
 });
 
 document.getElementById('orderForm').addEventListener('submit', async function (e) {
@@ -320,10 +533,15 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     statusEl.textContent = 'Please choose a delivery date first.';
     return;
   }
-  if (!postcodeOk) {
-    statusEl.style.color = '#B23A2E';
-    statusEl.textContent = 'Please check your postcode first.';
-    return;
+  if (postcodeState !== 'ok') {
+    statusEl.style.color = 'var(--muted)';
+    statusEl.textContent = 'Checking your postcode...';
+    await checkPostcode();
+    if (postcodeState !== 'ok') {
+      statusEl.style.color = '#B23A2E';
+      statusEl.textContent = postcodeState === 'bad' ? 'Sorry, we can\'t deliver to that postcode.' : 'Please enter your postcode.';
+      return;
+    }
   }
 
   statusEl.style.color = 'var(--muted)';
@@ -337,16 +555,18 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     return;
   }
 
-  const items = readItems();
+  const o = calcOrder();
   const order = {
     Timestamp: new Date().toISOString(),
     Name: document.getElementById('custName').value,
     Address: document.getElementById('custAddress').value + ', ' + checkedPostcode,
     Phone: document.getElementById('custPhone').value,
     Email: document.getElementById('custEmail').value,
-    OrderType: items.map(i => `${itemName(i)} x${i.qty}`).join(', '),
-    Quantity: items.reduce((n, i) => n + i.qty, 0),
-    DeliveryDate: chosenDate
+    OrderType: o.items.map(i => `${itemName(i)} x${i.qty}`).join(', ') + (o.discount ? ` (${o.tier.percent}% volume discount, -£${o.discount})` : ''),
+    Quantity: o.units,
+    DeliveryDate: chosenDate,
+    Extras: o.extras.map(x => `${EXTRAS[x.key].label} x${x.qty}`).join(', '),
+    Total: o.total
   };
 
   statusEl.textContent = 'Sending order...';
@@ -364,7 +584,11 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     document.getElementById('orderForm').reset();
     document.getElementById('orderItems').innerHTML = '';
     addItem();
-    postcodeOk = false;
+    renderExtras();
+    updateTotal();
+    postcodeState = 'unknown';
+    postcodeCheck = null;
+    postcodePlace = null;
     checkedPostcode = '';
     setPostcodeStatus('', '');
     populateDates();
