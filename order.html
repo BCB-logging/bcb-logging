@@ -35,7 +35,7 @@
 </header>
 
 <main>
-<section class="page-head">
+<section class="page-head page-head-photo" style="--photo: url('https://images.unsplash.com/photo-1546624946-a15e26938cc2?w=1600&q=70&auto=format&fit=crop')">
   <div class="wrap">
     <h1>Order firewood</h1>
     <p>Pick your logs, check we deliver to you, and choose a date. We'll email you once your order has gone through.</p>
@@ -49,6 +49,12 @@
         <legend>Your logs</legend>
         <div id="orderItems" class="order-items"></div>
         <button type="button" class="add-item" id="addItem">+ Add another item</button>
+        <p class="discount-nudge" id="discountNudge" hidden></p>
+      </fieldset>
+
+      <fieldset class="form-group">
+        <legend>Add to your delivery <span class="optional">(optional)</span></legend>
+        <div id="orderExtras" class="extras"></div>
       </fieldset>
 
       <fieldset class="form-group">
@@ -61,7 +67,10 @@
         <p id="postcodeStatus" class="postcode-status" role="status"></p>
 
         <label for="custAddress">House number and street</label>
-        <input type="text" id="custAddress" autocomplete="street-address" required>
+        <div class="address-finder">
+          <input type="text" id="custAddress" autocomplete="street-address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addressSuggestions" placeholder="Start typing, e.g. 12 Mill Lane">
+          <ul id="addressSuggestions" class="address-suggestions" role="listbox" hidden></ul>
+        </div>
 
         <label for="deliveryDate">Delivery date</label>
         <select id="deliveryDate" required></select>
@@ -109,8 +118,10 @@
         <li>Stacking is £20 extra per bag or cubic metre, within 10 metres of the drop-off</li>
         <li>Only days we have free are shown. If none suit, send us a message.</li>
       </ul>
+      <h3>Buy more, save more</h3>
+      <p>Get 5% off your logs when you order 3 or more ton bags or cubic metres, and 10% off for 5 or more.</p>
       <h3>We also sell</h3>
-      <p>Kindling and firelighters. Ask us to add some to your delivery on WhatsApp. We also have <a href="merch.html">BCB merch</a>.</p>
+      <p>Kindling and firelighters, which you can add to your order above. We also have <a href="merch.html">BCB merch</a>.</p>
       <p class="side-phone">Any questions?<br><a href="https://wa.me/441454218100">Message us on WhatsApp</a></p>
     </aside>
   </div>
