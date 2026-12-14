@@ -33,8 +33,15 @@ function normalizeDate(value) {
   return null;
 }
 
-function updateBookingSubmitState() {
-  document.getElementById('bookingSubmit').disabled = !document.getElementById('jobDate').value;
+// The date is optional, so the button is always available.
+function updateBookingSubmitState() {}
+
+function flexibleOption(text) {
+  const opt = document.createElement('option');
+  opt.value = '';
+  opt.textContent = text;
+  opt.selected = true;
+  return opt;
 }
 
 function getFieldByName(row, name) {
@@ -44,7 +51,8 @@ function getFieldByName(row, name) {
 
 async function populateBookingDates() {
   const select = document.getElementById('jobDate');
-  select.innerHTML = '<option value="" disabled selected>Loading available dates...</option>';
+  select.innerHTML = '';
+  select.appendChild(flexibleOption('Loading dates...'));
   updateBookingSubmitState();
 
   try {
@@ -61,22 +69,7 @@ async function populateBookingDates() {
 
     select.innerHTML = '';
 
-    if (dates.length === 0) {
-      const opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = 'No dates free at the moment, please message us';
-      opt.disabled = true;
-      opt.selected = true;
-      select.appendChild(opt);
-      updateBookingSubmitState();
-      return;
-    }
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = 'Choose a date';
-    placeholder.disabled = true;
-    placeholder.selected = true;
-    select.appendChild(placeholder);
+    select.appendChild(flexibleOption(dates.length ? "No date yet, I'm flexible" : "No dates free right now, we'll arrange one with you"));
     dates.forEach(dateStr => {
       const opt = document.createElement('option');
       opt.value = dateStr;
@@ -86,7 +79,8 @@ async function populateBookingDates() {
     updateBookingSubmitState();
   } catch (err) {
     console.error('Could not load logging availability:', err);
-    select.innerHTML = '<option value="" disabled selected>Could not load dates, please message us</option>';
+    select.innerHTML = '';
+    select.appendChild(flexibleOption("No date yet, I'm flexible"));
     updateBookingSubmitState();
   }
 }
@@ -96,11 +90,6 @@ document.getElementById('jobDate').addEventListener('change', updateBookingSubmi
 document.getElementById('bookingForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   const statusEl = document.getElementById('bookingStatus');
-  if (!document.getElementById('jobDate').value) {
-    statusEl.style.color = '#B23A2E';
-    statusEl.textContent = 'Please choose a date first.';
-    return;
-  }
   statusEl.style.color = 'var(--muted)';
   statusEl.textContent = 'Sending request...';
 
@@ -110,8 +99,8 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     Address: document.getElementById('jobAddress').value,
     Phone: document.getElementById('jobPhone').value,
     Email: document.getElementById('jobEmail').value,
-    JobDescription: document.getElementById('jobDescription').value,
-    PreferredDate: document.getElementById('jobDate').value
+    JobDescription: document.getElementById('jobDescription').value + (attachedQuote ? '\n\nRough quote: ' + attachedQuote : ''),
+    PreferredDate: document.getElementById('jobDate').value || "Flexible"
   };
 
   try {
@@ -123,11 +112,82 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     if (!response.ok) throw new Error('Request failed');
 
     statusEl.style.color = '#3E7A3E';
-    statusEl.textContent = 'Request sent! We will confirm the details and price shortly.';
+    statusEl.textContent = 'Enquiry sent! We will get back to you with the details and a price.';
     document.getElementById('bookingForm').reset();
+    attachedQuote = '';
+    document.getElementById('quoteAttached').hidden = true;
     populateBookingDates();
   } catch (err) {
     statusEl.style.color = '#B23A2E';
     statusEl.textContent = 'Something went wrong. Please WhatsApp or email us instead.';
   }
 });
+
+// ---- Rough quote builder ----
+// Day rates. People are £25 an hour over an 8-hour day.
+// Machine day rates are not set yet: while a rate is null the machine shows
+// "on request" and is left out of the total. Put a number in to include it.
+const PERSON_DAY_RATE = 25 * 8;
+const MACHINE_DAY_RATES = {
+  splitter: { label: 'Log splitter', rate: null },
+  digger: { label: 'Digger', rate: null },
+  chipper: { label: 'Wood chipper', rate: null }
+};
+
+let attachedQuote = '';
+
+function quoteValue(field) {
+  return parseInt(document.querySelector(`.stepper[data-field="${field}"] .qty-input`).value, 10) || 0;
+}
+
+function buildQuote() {
+  const days = Math.max(1, quoteValue('days'));
+  const saws = Math.max(0, quoteValue('saws'));
+  const crew = Math.max(0, quoteValue('crew'));
+  const machines = [...document.querySelectorAll('#quoteMachines input:checked')].map(i => MACHINE_DAY_RATES[i.value]);
+  const lines = [];
+  const onRequest = [];
+  let total = 0;
+  const dayText = days === 1 ? '1 day' : `${days} days`;
+  if (saws) { const c = saws * PERSON_DAY_RATE * days; total += c; lines.push([`${saws} chainsaw operator${saws > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
+  if (crew) { const c = crew * PERSON_DAY_RATE * days; total += c; lines.push([`${crew} ground worker${crew > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
+  machines.forEach(m => {
+    if (m.rate === null) { onRequest.push(m.label.toLowerCase()); lines.push([`${m.label}, ${dayText}`, 'on request']); }
+    else { const c = m.rate * days; total += c; lines.push([`${m.label}, ${dayText}`, '£' + c]); }
+  });
+  return { lines, total, onRequest };
+}
+
+function renderQuote() {
+  const q = buildQuote();
+  const ul = document.getElementById('quoteLines');
+  ul.innerHTML = '';
+  q.lines.forEach(([label, price]) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${label}</span><span>${price}</span>`;
+    ul.appendChild(li);
+  });
+  document.getElementById('quoteTotal').textContent = '£' + q.total + (q.onRequest.length ? ' +' : '');
+  document.getElementById('quoteNote').textContent = (q.onRequest.length
+    ? `Plus the ${q.onRequest.join(' and ')}, priced on request. `
+    : '') + 'Plus fuel and oil for machines.';
+}
+
+document.querySelectorAll('.quote-card .stepper').forEach(stepper => {
+  const input = stepper.querySelector('.qty-input');
+  stepper.querySelectorAll('.step').forEach(btn => btn.addEventListener('click', () => {
+    const v = (parseInt(input.value, 10) || 0) + Number(btn.dataset.step);
+    input.value = Math.min(Number(input.max), Math.max(Number(input.min), v));
+    renderQuote();
+  }));
+  input.addEventListener('input', renderQuote);
+});
+document.getElementById('quoteMachines').addEventListener('change', renderQuote);
+document.getElementById('useQuote').addEventListener('click', () => {
+  const q = buildQuote();
+  attachedQuote = q.lines.map(l => l.join(': ')).join('; ') + ` (rough total £${q.total}${q.onRequest.length ? ' plus machines on request' : ''})`;
+  const box = document.getElementById('quoteAttached');
+  box.textContent = 'Your rough quote will be sent with this enquiry: ' + attachedQuote;
+  box.hidden = false;
+});
+renderQuote();

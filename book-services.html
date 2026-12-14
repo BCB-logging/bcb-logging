@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Book tree felling, clearance and machine hire with BCB Logging.">
 <title>Tree work | BCB Logging</title>
-<link rel="icon" href="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" type="image/png">
+<link rel="icon" href="images/logo-dark-text-icon.png" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/logo-white-text-icon.png" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="images/logo-dark-text-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,52 +38,120 @@
 <section class="page-head">
   <div class="wrap">
     <h1>Tree work</h1>
-    <p>Felling, clearance and machine hire with operators.</p>
+    <p>Felling, clearance and machine hire with our own operators. Build a rough quote below, then send us the details.</p>
   </div>
 </section>
 
 <section class="section">
+  <div class="wrap">
+    <div class="section-title"><h2>Machines we hire out</h2></div>
+    <p class="lead">Every machine comes with one of our operators. We bring it to your site and take it away when the job's done.</p>
+    <div class="machine-grid">
+      <div class="machine"><h3>Log splitter</h3><p>Splits rounds into firewood on site.</p><p class="machine-price">Price on request</p></div>
+      <div class="machine"><h3>Digger</h3><p>Stump removal, clearing roots and moving timber.</p><p class="machine-price">Price on request</p></div>
+      <div class="machine"><h3>Wood chipper</h3><p>Turns brash and branches into chip, so nothing is left behind.</p><p class="machine-price">Price on request</p></div>
+      <div class="machine"><h3>Chainsaws</h3><p>Felling and cutting with trained chainsaw operators.</p><p class="machine-price">Price on request</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="quote">
+  <div class="wrap form-layout">
+    <div class="card quote-card">
+      <h2>Rough quote</h2>
+      <p>Pick what you need. We'll firm up the price once we've seen the job.</p>
+
+      <p class="group-label">Machines</p>
+      <div class="choice-group choice-wrap" id="quoteMachines">
+        <label class="choice"><input type="checkbox" value="splitter"><span><strong>Log splitter</strong></span></label>
+        <label class="choice"><input type="checkbox" value="digger"><span><strong>Digger</strong></span></label>
+        <label class="choice"><input type="checkbox" value="chipper"><span><strong>Wood chipper</strong></span></label>
+      </div>
+
+      <div class="qty-row">
+        <span>Chainsaw operators</span>
+        <div class="stepper" data-field="saws">
+          <button type="button" class="step" data-step="-1" aria-label="One fewer chainsaw operator">−</button>
+          <input type="number" class="qty-input" min="0" max="10" value="1" aria-label="Chainsaw operators" inputmode="numeric">
+          <button type="button" class="step" data-step="1" aria-label="One more chainsaw operator">+</button>
+        </div>
+      </div>
+      <div class="qty-row">
+        <span>Ground workers</span>
+        <div class="stepper" data-field="crew">
+          <button type="button" class="step" data-step="-1" aria-label="One fewer ground worker">−</button>
+          <input type="number" class="qty-input" min="0" max="10" value="1" aria-label="Ground workers" inputmode="numeric">
+          <button type="button" class="step" data-step="1" aria-label="One more ground worker">+</button>
+        </div>
+      </div>
+      <div class="qty-row">
+        <span>Days</span>
+        <div class="stepper" data-field="days">
+          <button type="button" class="step" data-step="-1" aria-label="One fewer day">−</button>
+          <input type="number" class="qty-input" min="1" max="30" value="1" aria-label="Days" inputmode="numeric">
+          <button type="button" class="step" data-step="1" aria-label="One more day">+</button>
+        </div>
+      </div>
+
+      <div class="order-summary" aria-live="polite">
+        <ul id="quoteLines" class="order-lines"></ul>
+        <div class="order-total"><span>Rough total</span><strong id="quoteTotal">£0</strong></div>
+        <p id="quoteNote" class="pay-note"></p>
+      </div>
+      <a href="#booking" class="btn btn-secondary" id="useQuote">Send this with my enquiry</a>
+    </div>
+
+    <aside class="side-card">
+      <h2>Our rate</h2>
+      <p class="rate"><strong>£25</strong> per hour, per person</p>
+      <p>Plus fuel and oil for machines. A day is counted as 8 hours.</p>
+      <h3>What we do</h3>
+      <ul class="ticks">
+        <li>Tree felling</li>
+        <li>Site and wood clearance</li>
+        <li>Splitter, digger, chipper and chainsaw hire, all with our operators</li>
+        <li>We deliver and collect the machines</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="booking">
   <div class="wrap form-layout">
     <form class="order-form form card" id="bookingForm">
+      <h2>Send an enquiry</h2>
       <label for="jobName">Name</label>
-      <input type="text" id="jobName" required>
+      <input type="text" id="jobName" autocomplete="name" required>
 
       <label for="jobAddress">Site address</label>
-      <input type="text" id="jobAddress" required>
+      <input type="text" id="jobAddress" autocomplete="street-address" required>
 
       <div class="form-row">
         <div>
           <label for="jobPhone">Phone number</label>
-          <input type="tel" id="jobPhone" required>
+          <input type="tel" id="jobPhone" autocomplete="tel" required>
         </div>
         <div>
           <label for="jobEmail">Email</label>
-          <input type="email" id="jobEmail" required>
+          <input type="email" id="jobEmail" autocomplete="email" required>
         </div>
       </div>
 
       <label for="jobDescription">Describe the job</label>
       <textarea id="jobDescription" required placeholder="e.g. one large oak needs felling near the fence line, plus clearance of fallen branches"></textarea>
 
-      <label for="jobDate">Preferred date</label>
-      <select id="jobDate" required></select>
+      <div id="quoteAttached" class="quote-attached" hidden></div>
 
-      <button type="submit" class="btn btn-primary btn-large" id="bookingSubmit" disabled>Request booking</button>
+      <label for="jobDate">Preferred date <span class="optional">(optional)</span></label>
+      <select id="jobDate"></select>
+
+      <button type="submit" class="btn btn-primary btn-large" id="bookingSubmit">Send enquiry</button>
       <p id="bookingStatus"></p>
     </form>
 
     <aside class="side-card">
-      <h2>Our rate</h2>
-      <p class="rate"><strong>£25</strong> per hour, per person</p>
-      <p>Plus fuel and oil for machines.</p>
-      <h3>What we do</h3>
-      <ul class="ticks">
-        <li>Tree felling</li>
-        <li>Site and wood clearance</li>
-        <li>Chipper and wood processor hire, operated by us</li>
-        <li>We deliver and collect the machines</li>
-      </ul>
-      <p>Tell us about the job and we'll get back to you to confirm the details and a price.</p>
+      <h2>What happens next</h2>
+      <p>Tell us about the job and we'll get back to you to confirm the details and a price. No date in mind yet? Leave it blank and we'll sort one out with you.</p>
       <p class="side-phone">Want to send photos of the job?<br><a href="https://wa.me/441454218100">Message us on WhatsApp</a></p>
     </aside>
   </div>
@@ -105,6 +175,7 @@
         <a href="book-services.html">Tree work</a>
         <a href="gallery.html">Our work</a>
         <a href="order.html">Order firewood</a>
+        <a href="merch.html">Merch</a>
     </nav>
   </div>
   <div class="wrap footer-bottom">&copy; <span id="year"></span> BCB Logging</div>
