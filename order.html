@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Order seasoned firewood from BCB Logging and pick a delivery date.">
 <title>Order firewood | BCB Logging</title>
-<link rel="icon" href="https://raw.githubusercontent.com/Hshc201/main-image/main/Improve%20Contrast%20on%20Green%20Background%20(4).png" type="image/png">
+<link rel="icon" href="images/logo-dark-text-icon.png" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/logo-white-text-icon.png" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="images/logo-dark-text-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,53 +38,55 @@
 <section class="page-head">
   <div class="wrap">
     <h1>Order firewood</h1>
-    <p>Pick your logs and a delivery date. We'll email you once your order has gone through.</p>
+    <p>Pick your logs, check we deliver to you, and choose a date. We'll email you once your order has gone through.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap form-layout">
     <form class="order-form form card" id="orderForm">
-      <label for="woodType">Order type</label>
-      <select id="woodType" required>
-        <option value="Ton Bag - Loose">Ton Bag – Loose (£75)</option>
-        <option value="Ton Bag - Stacked">Ton Bag – Stacked (£90)</option>
-        <option value="Cubic Metre - Loose">Cubic Metre – Loose (£120)</option>
-        <option value="Cubic Metre - Stacked">Cubic Metre – Stacked (£140)</option>
-      </select>
+      <fieldset class="form-group">
+        <legend>Your logs</legend>
+        <div id="orderItems" class="order-items"></div>
+        <button type="button" class="add-item" id="addItem">+ Add another item</button>
+      </fieldset>
 
-      <div class="form-row">
-        <div>
-          <label for="quantity">Quantity</label>
-          <input type="number" id="quantity" min="1" value="1" required>
+      <fieldset class="form-group">
+        <legend>Delivery</legend>
+        <label for="custPostcode">Postcode</label>
+        <div class="postcode-row">
+          <input type="text" id="custPostcode" autocomplete="postal-code" autocapitalize="characters" placeholder="e.g. SP5 2AB" required>
+          <button type="button" class="btn btn-secondary btn-small" id="checkPostcode">Check</button>
         </div>
-        <div>
-          <label for="deliveryDate">Delivery date</label>
-          <select id="deliveryDate" required></select>
-        </div>
-      </div>
+        <p id="postcodeStatus" class="postcode-status" role="status"></p>
 
-      <label for="custName">Name</label>
-      <input type="text" id="custName" required>
+        <label for="custAddress">House number and street</label>
+        <input type="text" id="custAddress" autocomplete="street-address" required>
 
-      <label for="custAddress">Delivery address</label>
-      <input type="text" id="custAddress" required>
+        <label for="deliveryDate">Delivery date</label>
+        <select id="deliveryDate" required></select>
+      </fieldset>
 
-      <div class="form-row">
-        <div>
-          <label for="custPhone">Phone number</label>
-          <input type="tel" id="custPhone" required>
+      <fieldset class="form-group">
+        <legend>Your details</legend>
+        <label for="custName">Name</label>
+        <input type="text" id="custName" autocomplete="name" required>
+        <div class="form-row">
+          <div>
+            <label for="custPhone">Phone number</label>
+            <input type="tel" id="custPhone" autocomplete="tel" required>
+          </div>
+          <div>
+            <label for="custEmail">Email</label>
+            <input type="email" id="custEmail" autocomplete="email" required>
+          </div>
         </div>
-        <div>
-          <label for="custEmail">Email</label>
-          <input type="email" id="custEmail" required>
-        </div>
-      </div>
+      </fieldset>
 
       <div class="order-summary" aria-live="polite">
-        <div class="order-total"><span>Total</span><strong id="orderTotal">£75</strong></div>
-        <div id="orderTotalDetail" class="order-total-detail">1 × Ton Bag – Loose</div>
-        <p class="pay-note">We accept payment by card. We'll email you once your order has gone through.</p>
+        <ul id="orderLines" class="order-lines"></ul>
+        <div class="order-total"><span>Total</span><strong id="orderTotal">£85</strong></div>
+        <p class="pay-note">Pay by cash or bank transfer. We'll email you once your order has gone through.</p>
       </div>
 
       <button type="submit" class="btn btn-primary btn-large" id="orderSubmit" disabled>Place order</button>
@@ -94,16 +98,19 @@
       <table class="price-table">
         <thead><tr><th scope="col"></th><th scope="col">Loose</th><th scope="col">Stacked</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Ton bag <span>about 0.6m³</span></th><td>£75</td><td>£90</td></tr>
-          <tr><th scope="row">Cubic metre <span>loose measure</span></th><td>£120</td><td>£140</td></tr>
+          <tr><th scope="row">Ton bag <span>about 0.6m³</span></th><td>£85</td><td>£105</td></tr>
+          <tr><th scope="row">Cubic metre <span>loose measure</span></th><td>£135</td><td>£155</td></tr>
         </tbody>
       </table>
       <h3>Good to know</h3>
       <ul class="ticks">
-        <li>We accept payment by card</li>
-        <li>Free local delivery</li>
+        <li>Free delivery up to about 25 minutes' drive from us</li>
+        <li>Pay by cash or bank transfer</li>
+        <li>Stacking is £20 extra per bag or cubic metre, within 10 metres of the drop-off</li>
         <li>Only days we have free are shown. If none suit, send us a message.</li>
       </ul>
+      <h3>We also sell</h3>
+      <p>Kindling and firelighters. Ask us to add some to your delivery on WhatsApp. We also have <a href="merch.html">BCB merch</a>.</p>
       <p class="side-phone">Any questions?<br><a href="https://wa.me/441454218100">Message us on WhatsApp</a></p>
     </aside>
   </div>
@@ -127,6 +134,7 @@
         <a href="book-services.html">Tree work</a>
         <a href="gallery.html">Our work</a>
         <a href="order.html">Order firewood</a>
+        <a href="merch.html">Merch</a>
     </nav>
   </div>
   <div class="wrap footer-bottom">&copy; <span id="year"></span> BCB Logging</div>

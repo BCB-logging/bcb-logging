@@ -1,25 +1,178 @@
 const MAX_DELIVERIES_PER_DAY = 5;
 
-const PRICES = {
-  'Ton Bag - Loose': 75,
-  'Ton Bag - Stacked': 90,
-  'Cubic Metre - Loose': 120,
-  'Cubic Metre - Stacked': 140
+// Prices per ton bag or cubic metre. Stacking is a flat extra per unit.
+const SIZES = {
+  'Ton Bag': { label: 'Ton bag', note: 'about 0.6m³', price: 85 },
+  'Cubic Metre': { label: 'Cubic metre', note: 'loose measure', price: 135 }
 };
+const STACKING_FEE = 20;
+
+// Delivery area: about 25 minutes' drive from the yard (SP5 1NU).
+const BASE = { lat: 51.055055, lng: -1.616223 };
+const MAX_DRIVE_MINUTES = 25;
+
+let itemCount = 0;
+let postcodeOk = false;     // true once the postcode is checked and in range
+let checkedPostcode = '';
+
+function itemPrice(item) {
+  return SIZES[item.size].price + (item.stacked ? STACKING_FEE : 0);
+}
+
+function itemName(item) {
+  return `${item.size} - ${item.stacked ? 'Stacked' : 'Loose'}`;
+}
+
+function readItems() {
+  return [...document.querySelectorAll('.order-item')].map(el => ({
+    size: el.querySelector('input[data-role="size"]:checked').value,
+    stacked: el.querySelector('input[data-role="stack"]:checked').value === 'Stacked',
+    qty: Math.max(1, parseInt(el.querySelector('.qty-input').value, 10) || 1)
+  }));
+}
+
+function addItem() {
+  itemCount += 1;
+  const id = itemCount;
+  const el = document.createElement('div');
+  el.className = 'order-item';
+  el.innerHTML = `
+    <div class="item-head">
+      <span class="item-title">Item <span class="item-num"></span></span>
+      <button type="button" class="item-remove" aria-label="Remove this item">Remove</button>
+    </div>
+    <div class="choice-group" role="radiogroup" aria-label="Size">
+      ${Object.entries(SIZES).map(([key, s], i) => `
+        <label class="choice">
+          <input type="radio" name="size${id}" value="${key}" data-role="size" ${i === 0 ? 'checked' : ''}>
+          <span><strong>${s.label}</strong><small>${s.note}</small><b class="choice-price">£${s.price}</b></span>
+        </label>`).join('')}
+    </div>
+    <div class="choice-group" role="radiogroup" aria-label="Loose or stacked">
+      <label class="choice">
+        <input type="radio" name="stack${id}" value="Loose" data-role="stack" checked>
+        <span><strong>Loose</strong><small>tipped on your drive</small></span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="stack${id}" value="Stacked" data-role="stack">
+        <span><strong>Stacked</strong><small>+£${STACKING_FEE} each</small></span>
+      </label>
+    </div>
+    <div class="qty-row">
+      <span>How many?</span>
+      <div class="stepper">
+        <button type="button" class="step" data-step="-1" aria-label="One fewer">−</button>
+        <input type="number" class="qty-input" min="1" max="20" value="1" aria-label="Quantity" inputmode="numeric">
+        <button type="button" class="step" data-step="1" aria-label="One more">+</button>
+      </div>
+    </div>`;
+  el.querySelector('.item-remove').addEventListener('click', () => { el.remove(); refreshItems(); });
+  el.querySelectorAll('.step').forEach(btn => btn.addEventListener('click', () => {
+    const input = el.querySelector('.qty-input');
+    input.value = Math.min(20, Math.max(1, (parseInt(input.value, 10) || 1) + Number(btn.dataset.step)));
+    updateTotal();
+  }));
+  el.addEventListener('change', updateTotal);
+  el.addEventListener('input', updateTotal);
+  document.getElementById('orderItems').appendChild(el);
+  refreshItems();
+}
+
+function refreshItems() {
+  const items = document.querySelectorAll('.order-item');
+  items.forEach((el, i) => {
+    el.querySelector('.item-num').textContent = i + 1;
+    el.querySelector('.item-remove').hidden = items.length === 1;
+    el.querySelector('.item-head').hidden = items.length === 1;
+  });
+  updateTotal();
+}
 
 function updateTotal() {
-  const typeSelect = document.getElementById('woodType');
-  const qty = Math.max(1, parseInt(document.getElementById('quantity').value, 10) || 1);
-  const price = PRICES[typeSelect.value] || 0;
-  const label = typeSelect.options[typeSelect.selectedIndex].textContent.replace(/\s*\(.*\)\s*$/, '');
-  document.getElementById('orderTotal').textContent = '£' + (price * qty);
-  document.getElementById('orderTotalDetail').textContent = `${qty} × ${label} at £${price} each`;
+  const items = readItems();
+  const lines = document.getElementById('orderLines');
+  lines.innerHTML = '';
+  let total = 0;
+  items.forEach(item => {
+    const lineTotal = itemPrice(item) * item.qty;
+    total += lineTotal;
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${item.qty} × ${SIZES[item.size].label.toLowerCase()}, ${item.stacked ? 'stacked' : 'loose'}</span><span>£${lineTotal}</span>`;
+    lines.appendChild(li);
+  });
+  document.getElementById('orderTotal').textContent = '£' + total;
 }
 
 function updateSubmitState() {
-  document.getElementById('orderSubmit').disabled = !document.getElementById('deliveryDate').value;
+  document.getElementById('orderSubmit').disabled = !document.getElementById('deliveryDate').value || !postcodeOk;
 }
 
+function normalisePostcode(value) {
+  const pc = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return pc.length > 3 ? pc.slice(0, -3) + ' ' + pc.slice(-3) : pc;
+}
+
+function setPostcodeStatus(text, kind) {
+  const el = document.getElementById('postcodeStatus');
+  el.textContent = text;
+  el.className = 'postcode-status' + (kind ? ' is-' + kind : '');
+}
+
+// Straight-line distance in km, used only if the drive-time service is down.
+function crowKm(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+async function checkPostcode() {
+  const input = document.getElementById('custPostcode');
+  const pc = normalisePostcode(input.value);
+  if (!pc) { postcodeOk = false; setPostcodeStatus('', ''); updateSubmitState(); return; }
+  if (pc === checkedPostcode) return;
+  input.value = pc;
+  checkedPostcode = pc;
+  postcodeOk = false;
+  updateSubmitState();
+  setPostcodeStatus('Checking your postcode...', '');
+
+  let place;
+  try {
+    const res = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(pc));
+    const data = await res.json();
+    if (!data.result) {
+      setPostcodeStatus("We couldn't find that postcode. Please check it and try again.", 'bad');
+      checkedPostcode = '';
+      return;
+    }
+    place = { lat: data.result.latitude, lng: data.result.longitude };
+  } catch (err) {
+    // Lookup service down: let the order through and we'll check by hand.
+    postcodeOk = true;
+    setPostcodeStatus("We couldn't check your postcode right now. You can still order and we'll confirm we can reach you.", '');
+    updateSubmitState();
+    return;
+  }
+
+  let minutes = null;
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${BASE.lng},${BASE.lat};${place.lng},${place.lat}?overview=false`;
+    const route = await fetch(url).then(r => r.json());
+    if (route.code === 'Ok') minutes = Math.round(route.routes[0].duration / 60);
+  } catch (err) { /* fall back below */ }
+
+  const inRange = minutes !== null ? minutes <= MAX_DRIVE_MINUTES : crowKm(BASE, place) <= 20;
+  if (pc !== checkedPostcode) return; // user changed it meanwhile
+  if (inRange) {
+    postcodeOk = true;
+    setPostcodeStatus('Good news, we deliver to ' + pc + '.', 'good');
+  } else {
+    postcodeOk = false;
+    setPostcodeStatus("Sorry, " + pc + " is outside our delivery area (about 25 minutes' drive from us). Message us on WhatsApp and we'll see what we can do.", 'bad');
+  }
+  updateSubmitState();
+}
 
 const SHEETDB_BASE = 'https://sheetdb.io/api/v1/uk1qgq5w9423u';
 const FIREWOOD_ORDERS_ENDPOINT = `${SHEETDB_BASE}?sheet=FirewoodDelivery`;
@@ -142,10 +295,21 @@ async function populateDates() {
   updateSubmitState();
 }
 populateDates();
-updateTotal();
-document.getElementById('woodType').addEventListener('change', updateTotal);
-document.getElementById('quantity').addEventListener('input', updateTotal);
+addItem();
+document.getElementById('addItem').addEventListener('click', addItem);
 document.getElementById('deliveryDate').addEventListener('change', updateSubmitState);
+document.getElementById('checkPostcode').addEventListener('click', checkPostcode);
+document.getElementById('custPostcode').addEventListener('blur', checkPostcode);
+document.getElementById('custPostcode').addEventListener('input', () => {
+  if (normalisePostcode(document.getElementById('custPostcode').value) !== checkedPostcode) {
+    postcodeOk = false;
+    setPostcodeStatus('', '');
+    updateSubmitState();
+  }
+});
+document.getElementById('custPostcode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); checkPostcode(); }
+});
 
 document.getElementById('orderForm').addEventListener('submit', async function (e) {
   e.preventDefault();
@@ -154,6 +318,11 @@ document.getElementById('orderForm').addEventListener('submit', async function (
   if (!chosenDate) {
     statusEl.style.color = '#B23A2E';
     statusEl.textContent = 'Please choose a delivery date first.';
+    return;
+  }
+  if (!postcodeOk) {
+    statusEl.style.color = '#B23A2E';
+    statusEl.textContent = 'Please check your postcode first.';
     return;
   }
 
@@ -168,14 +337,15 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     return;
   }
 
+  const items = readItems();
   const order = {
     Timestamp: new Date().toISOString(),
     Name: document.getElementById('custName').value,
-    Address: document.getElementById('custAddress').value,
+    Address: document.getElementById('custAddress').value + ', ' + checkedPostcode,
     Phone: document.getElementById('custPhone').value,
     Email: document.getElementById('custEmail').value,
-    OrderType: document.getElementById('woodType').value,
-    Quantity: document.getElementById('quantity').value,
+    OrderType: items.map(i => `${itemName(i)} x${i.qty}`).join(', '),
+    Quantity: items.reduce((n, i) => n + i.qty, 0),
     DeliveryDate: chosenDate
   };
 
@@ -192,7 +362,11 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     statusEl.style.color = '#3E7A3E';
     statusEl.textContent = "Thanks, your order has been sent! We'll email you once it has gone through.";
     document.getElementById('orderForm').reset();
-    updateTotal();
+    document.getElementById('orderItems').innerHTML = '';
+    addItem();
+    postcodeOk = false;
+    checkedPostcode = '';
+    setPostcodeStatus('', '');
     populateDates();
   } catch (err) {
     statusEl.style.color = '#B23A2E';
