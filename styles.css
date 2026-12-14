@@ -352,3 +352,4 @@ p { margin: 0 0 14px; }
 .address-suggestions li:hover, .address-suggestions li:focus { background: var(--moss-tint); outline: none; }
 .choice span.tip { display: inline-grid; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: var(--moss-tint); box-shadow: none; overflow: visible; vertical-align: 2px; }
 .choice strong .tip { margin-left: 4px; }
+.postcode-row input::placeholder { text-transform: none; }
