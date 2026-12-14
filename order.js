@@ -562,11 +562,12 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     Address: document.getElementById('custAddress').value + ', ' + checkedPostcode,
     Phone: document.getElementById('custPhone').value,
     Email: document.getElementById('custEmail').value,
-    OrderType: o.items.map(i => `${itemName(i)} x${i.qty}`).join(', ') + (o.discount ? ` (${o.tier.percent}% volume discount, -£${o.discount})` : ''),
+    OrderType: o.items.map(i => `${itemName(i)} x${i.qty}`).join(', '),
     Quantity: o.units,
     DeliveryDate: chosenDate,
     Extras: o.extras.map(x => `${EXTRAS[x.key].label} x${x.qty}`).join(', '),
-    Total: o.total
+    Discount: o.discount ? `-£${o.discount} (${o.tier.percent}%)` : '',
+    'Estimated total': o.total
   };
 
   statusEl.textContent = 'Sending order...';
