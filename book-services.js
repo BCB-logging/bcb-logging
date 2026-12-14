@@ -125,16 +125,19 @@ document.getElementById('bookingForm').addEventListener('submit', async function
 
 // ---- Rough quote builder ----
 // Day rates. People are £25 an hour over an 8-hour day.
-// Machine day rates are not set yet: while a rate is null the machine shows
-// "on request" and is left out of the total. Put a number in to include it.
+// Machine rates are per day: min and max differ when it depends on the machine size.
 const PERSON_DAY_RATE = 25 * 8;
 const MACHINE_DAY_RATES = {
-  splitter: { label: 'Log splitter', rate: null },
-  digger: { label: 'Digger', rate: null },
-  chipper: { label: 'Wood chipper', rate: null }
+  splitter: { label: 'Log splitter', min: 150, max: 150 },
+  digger: { label: 'Digger', min: 175, max: 175 },
+  chipper: { label: 'Wood chipper', min: 100, max: 200 }
 };
 
 let attachedQuote = '';
+
+function money(min, max) {
+  return min === max ? '£' + min : `£${min}–£${max}`;
+}
 
 function quoteValue(field) {
   return parseInt(document.querySelector(`.stepper[data-field="${field}"] .qty-input`).value, 10) || 0;
@@ -146,16 +149,15 @@ function buildQuote() {
   const crew = Math.max(0, quoteValue('crew'));
   const machines = [...document.querySelectorAll('#quoteMachines input:checked')].map(i => MACHINE_DAY_RATES[i.value]);
   const lines = [];
-  const onRequest = [];
-  let total = 0;
+  let min = 0, max = 0;
   const dayText = days === 1 ? '1 day' : `${days} days`;
-  if (saws) { const c = saws * PERSON_DAY_RATE * days; total += c; lines.push([`${saws} chainsaw operator${saws > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
-  if (crew) { const c = crew * PERSON_DAY_RATE * days; total += c; lines.push([`${crew} ground worker${crew > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
+  if (saws) { const c = saws * PERSON_DAY_RATE * days; min += c; max += c; lines.push([`${saws} chainsaw operator${saws > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
+  if (crew) { const c = crew * PERSON_DAY_RATE * days; min += c; max += c; lines.push([`${crew} ground worker${crew > 1 ? 's' : ''}, ${dayText}`, '£' + c]); }
   machines.forEach(m => {
-    if (m.rate === null) { onRequest.push(m.label.toLowerCase()); lines.push([`${m.label}, ${dayText}`, 'on request']); }
-    else { const c = m.rate * days; total += c; lines.push([`${m.label}, ${dayText}`, '£' + c]); }
+    min += m.min * days; max += m.max * days;
+    lines.push([`${m.label}, ${dayText}`, money(m.min * days, m.max * days)]);
   });
-  return { lines, total, onRequest };
+  return { lines, min, max };
 }
 
 function renderQuote() {
@@ -167,10 +169,8 @@ function renderQuote() {
     li.innerHTML = `<span>${label}</span><span>${price}</span>`;
     ul.appendChild(li);
   });
-  document.getElementById('quoteTotal').textContent = '£' + q.total + (q.onRequest.length ? ' +' : '');
-  document.getElementById('quoteNote').textContent = (q.onRequest.length
-    ? `Plus the ${q.onRequest.join(' and ')}, priced on request. `
-    : '') + 'Plus fuel and oil for machines.';
+  document.getElementById('quoteTotal').textContent = money(q.min, q.max);
+  document.getElementById('quoteNote').textContent = (q.min !== q.max ? 'The chipper price depends on its size. ' : '') + 'Plus fuel and oil for machines.';
 }
 
 document.querySelectorAll('.quote-card .stepper').forEach(stepper => {
@@ -185,7 +185,7 @@ document.querySelectorAll('.quote-card .stepper').forEach(stepper => {
 document.getElementById('quoteMachines').addEventListener('change', renderQuote);
 document.getElementById('useQuote').addEventListener('click', () => {
   const q = buildQuote();
-  attachedQuote = q.lines.map(l => l.join(': ')).join('; ') + ` (rough total £${q.total}${q.onRequest.length ? ' plus machines on request' : ''})`;
+  attachedQuote = q.lines.map(l => l.join(': ')).join('; ') + ` (rough total ${money(q.min, q.max)} plus fuel and oil)`;
   const box = document.getElementById('quoteAttached');
   box.textContent = 'Your rough quote will be sent with this enquiry: ' + attachedQuote;
   box.hidden = false;

@@ -261,3 +261,7 @@ p { margin: 0 0 14px; }
 }
 .merch-item .qty-row { flex-wrap: wrap; }
 @media (max-width: 560px) { .merch-item .stepper { width: 100%; justify-content: space-between; } }
+.order-total strong { white-space: nowrap; }
+.order-total span { white-space: nowrap; }
+.quote-card .order-total strong { font-size: 26px; }
+.order-total { gap: 12px; }
