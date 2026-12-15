@@ -440,3 +440,13 @@ h1, h2 { letter-spacing: -0.02em; }
 .reviews-band .review { border: 0; border-top: 4px solid #E8A317; box-shadow: 0 12px 30px rgba(0,0,0,0.18); display: flex; flex-direction: column; color: var(--text); }
 .reviews-band .review blockquote { flex: 1; font-size: 17px; }
 .reviews-band .review .stars { margin: 0 0 8px; color: #E8A317; font-size: 20px; letter-spacing: 3px; }
+
+/* Review carousel (Our work page) */
+.review-carousel .carousel-track { align-items: flex-start; padding-bottom: 16px; }
+.review-carousel .review blockquote { font-size: 16px; }
+.review-slide { display: flex; }
+.review-slide .review { width: 100%; }
+.reviews-band .carousel-hint { color: rgba(255,255,255,0.8); }
+.review-carousel .review blockquote { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.review-carousel .review.open blockquote { display: block; -webkit-line-clamp: unset; }
+.review-more { align-self: flex-start; margin: -4px 0 10px; padding: 0; border: 0; background: none; color: var(--green); font: 700 14px var(--font); text-decoration: underline; cursor: pointer; }
