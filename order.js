@@ -214,6 +214,7 @@ function updateTotal() {
     ul.appendChild(li);
   });
   document.getElementById('orderTotal').textContent = '£' + o.total;
+  document.querySelectorAll('[data-total]').forEach(el => { el.textContent = '£' + o.total; });
   document.getElementById('discountNudge').textContent = o.nudge;
   document.getElementById('discountNudge').hidden = !o.nudge;
 }

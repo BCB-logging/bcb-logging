@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Order seasoned firewood from BCB Logging and pick a delivery date.">
 <title>Order firewood | BCB Logging</title>
+<link rel="canonical" href="https://bcb-logging.com/order.html">
+<meta name="theme-color" content="#1B3B2B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BCB Logging">
+<meta property="og:title" content="Order firewood | BCB Logging">
+<meta property="og:description" content="Order seasoned firewood from BCB Logging and pick a delivery date.">
+<meta property="og:url" content="https://bcb-logging.com/order.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Order firewood | BCB Logging">
+<meta name="twitter:description" content="Order seasoned firewood from BCB Logging and pick a delivery date.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg">
 <link rel="icon" href="images/logo-dark-text-icon.png" type="image/png" media="(prefers-color-scheme: light)">
 <link rel="icon" href="images/logo-white-text-icon.png" type="image/png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="images/logo-dark-text-icon.png">
@@ -65,6 +78,7 @@
           <button type="button" class="btn btn-secondary btn-small" id="checkPostcode">Check</button>
         </div>
         <p id="postcodeStatus" class="postcode-status" role="status"></p>
+        <p class="area-note">Free local delivery covers about 25 minutes' drive from us, near Salisbury (SP5). Further away? <a href="https://wa.me/441454218100">Message us</a> and we'll see what we can do.</p>
 
         <label for="custAddress">House number and street</label>
         <div class="address-finder">
@@ -95,26 +109,20 @@
       <div class="order-summary" aria-live="polite">
         <ul id="orderLines" class="order-lines"></ul>
         <div class="order-total"><span>Total</span><strong id="orderTotal">£85</strong></div>
-        <p class="pay-note">Pay by cash or bank transfer. We'll email you once your order has gone through.</p>
+        <p class="pay-note">Free delivery is included. Prices include any volume discount.</p>
       </div>
 
       <button type="submit" class="btn btn-primary btn-large" id="orderSubmit" disabled>Place order</button>
+      <p class="submit-note">Nothing to pay now. Once we confirm your order, we'll send our bank details so you can pay by bank transfer (or cash if you prefer).</p>
       <p id="orderStatus"></p>
     </form>
 
-    <aside class="side-card">
-      <h2>Prices</h2>
-      <table class="price-table">
-        <thead><tr><th scope="col"></th><th scope="col">Loose</th><th scope="col">Stacked</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Ton bag <span>about 0.6m³</span></th><td>£85</td><td>£105</td></tr>
-          <tr><th scope="row">Cubic metre <span>loose measure</span></th><td>£135</td><td>£155</td></tr>
-        </tbody>
-      </table>
-      <h3>Good to know</h3>
+    <aside class="side-card sticky">
+      <div class="side-total" aria-hidden="true"><span>Your total</span><strong data-total>£85</strong></div>
+      <h2>Good to know</h2>
       <ul class="ticks">
         <li>Free delivery up to about 25 minutes' drive from us</li>
-        <li>Pay by cash or bank transfer</li>
+        <li>Nothing to pay online. Pay by bank transfer or cash once we confirm your order</li>
         <li>Stacking is £20 extra per bag or cubic metre, within 10 metres of the drop-off</li>
         <li>Only days we have free are shown. If none suit, send us a message.</li>
       </ul>
@@ -150,6 +158,11 @@
   </div>
   <div class="wrap footer-bottom">&copy; <span id="year"></span> BCB Logging</div>
 </footer>
+
+<nav class="mobile-bar order-bar" aria-label="Order total">
+  <div class="mb-total">Total <strong data-total>£85</strong></div>
+  <a href="#orderSubmit" class="mb-order">Review and place order</a>
+</nav>
 
 <script src="shared.js"></script>
 <script src="order.js"></script>
