@@ -53,7 +53,7 @@ const EXTRAS = {
 const BASE = { lat: 51.055055, lng: -1.616223 };
 const MAX_DRIVE_MINUTES = 25;
 // Outside the free area we charge per mile, each way, for the road miles
-// beyond FREE_MILES. [CONFIRM RATE with George]
+// beyond FREE_MILES. Rate confirmed by George 2026-12-15.
 const PER_MILE_EACH_WAY = 1;     // £ per extra mile, charged there and back
 const FREE_MILES = 15;           // roughly 25 minutes' drive
 const MAX_ONE_WAY_MILES = 60;    // further than this: message us
