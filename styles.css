@@ -1,20 +1,22 @@
 /* BCB Logging: one typeface, a small palette, and a clear type scale.
    Orange is used only for the main action on each page. */
 :root {
-  --green: #1F2A1C;
-  --green-2: #2C3A27;
-  --bg: #F7F4EE;
-  --bg-alt: #EDE8DD;
+  /* Modern British forestry palette */
+  --green: #1B3B2B;        /* deep forest green: headers and dark surfaces */
+  --green-2: #24503A;
+  --bg: #F9F8F6;           /* warm stone */
+  --bg-alt: #EFEDE7;
   --card: #FFFFFF;
-  --text: #1D1D1A;
-  --muted: #5A574E;
-  --line: #D9D2C4;
-  --orange: #B8622A;
-  --orange-dark: #984F20;
+  --text: #1F2421;         /* rich charcoal */
+  --muted: #5A5E58;
+  --line: #DEDAD1;
+  --orange: #C05514;       /* ember amber, a touch darker than #C85A17 so white text passes WCAG AA */
+  --orange-dark: #A94A12;
+  --ember-light: #D96B27;  /* accents only (ticks, underlines), not behind text */
   --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 16px;
   --radius-sm: 12px;
-  --shadow: 0 6px 24px rgba(31,42,28,0.08);
+  --shadow: 0 6px 24px rgba(27,59,43,0.08);
 }
 
 * { box-sizing: border-box; }
@@ -105,7 +107,7 @@ p { margin: 0 0 14px; }
 .rate strong { font-size: 34px; color: var(--green); margin-right: 4px; }
 .ticks { list-style: none; padding: 0; margin: 20px 0 0; }
 .ticks li { padding-left: 26px; position: relative; margin-bottom: 8px; }
-.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--orange); font-weight: 800; }
+.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--ember-light); font-weight: 800; }
 .steps { padding-left: 22px; }
 .steps li { margin-bottom: 14px; padding-left: 6px; }
 
@@ -361,3 +363,66 @@ p { margin: 0 0 14px; }
 /* Taller photo banners */
 .page-head-photo { padding: 72px 0 64px; }
 @media (max-width: 560px) { .page-head-photo { padding: 56px 0 48px; } }
+
+
+/* ---- Design upgrade (Dec 2026) ---- */
+h1, h2 { letter-spacing: -0.02em; }
+.section-intro { max-width: 640px; margin-bottom: 28px; }
+.section-intro p { color: var(--muted); font-size: 18px; margin: 0; }
+.btn-primary { box-shadow: 0 4px 14px rgba(192,85,20,0.28); }
+.btn-whatsapp { background: #1F7A45; color: #fff; }
+.btn-whatsapp:hover { background: #17633A; }
+
+/* Service cards (tree work) */
+.service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.service { background: var(--card); border: 1px solid #E5E1D8; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.service img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.service-body { padding: 18px 20px 22px; }
+.service h3 { margin-top: 0; }
+.service p { color: var(--muted); font-size: 15px; margin: 0 0 10px; }
+.service ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--muted); }
+@media (max-width: 860px) { .service-grid { grid-template-columns: 1fr; } }
+.rate-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 24px; padding: 20px 24px; background: var(--green); color: #E6EBE7; border-radius: var(--radius); }
+.rate-band strong { color: #fff; font-size: 28px; font-weight: 800; }
+.rate-band p { margin: 0; }
+.rate-band .actions { margin: 0; }
+
+/* Reviews */
+.review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.review { margin: 0; background: var(--card); border: 1px solid #E5E1D8; border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.review .stars { color: var(--ember-light); letter-spacing: 2px; margin-bottom: 8px; }
+.review blockquote { margin: 0 0 12px; font-size: 16px; }
+.review figcaption { font-size: 14px; color: var(--muted); font-weight: 600; }
+@media (max-width: 860px) { .review-grid { grid-template-columns: 1fr; } }
+
+/* FAQ accordion */
+.faq { max-width: 760px; }
+.faq details { background: var(--card); border: 1px solid #E5E1D8; border-radius: var(--radius-sm); margin-bottom: 10px; }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 48px 16px 18px; font-weight: 700; color: var(--green); position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 600; color: var(--orange); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0; padding: 0 18px 16px; color: var(--muted); }
+
+/* Order page: sticky summary and notes */
+.side-card.sticky { position: sticky; top: 88px; }
+.side-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px; background: var(--card); border-radius: var(--radius-sm); margin-bottom: 18px; font-weight: 700; }
+.side-total strong { font-size: 26px; color: var(--green); }
+.submit-note { margin: 10px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+.area-note { margin: 10px 0 0; padding: 12px 14px; background: var(--bg-alt); border-radius: var(--radius-sm); font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .side-card.sticky { position: static; } }
+
+/* Sticky mobile action bar */
+.mobile-bar { display: none; }
+@media (max-width: 760px) {
+  .mobile-bar { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(249,248,246,0.96); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .mobile-bar a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 999px; font: 700 15px var(--font); text-decoration: none; }
+  .mobile-bar .mb-order { background: var(--orange); color: #fff; }
+  .mobile-bar .mb-wa { background: #1F7A45; color: #fff; }
+  .mobile-bar .mb-call { border: 1.5px solid var(--green); color: var(--green); }
+  .mobile-bar .mb-total { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 8px; font-size: 13px; color: var(--muted); }
+  .mobile-bar .mb-total strong { font-size: 20px; color: var(--green); line-height: 1.1; }
+  .mobile-bar.order-bar { grid-template-columns: 1fr 1.6fr; }
+  body { padding-bottom: 76px; }
+}
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
