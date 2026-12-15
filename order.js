@@ -52,12 +52,18 @@ const EXTRAS = {
 // Delivery area: about 25 minutes' drive from the yard (SP5 1NU).
 const BASE = { lat: 51.055055, lng: -1.616223 };
 const MAX_DRIVE_MINUTES = 25;
+// Outside the free area we charge per mile, each way, for the road miles
+// beyond FREE_MILES. Rate confirmed by George 2026-12-15.
+const PER_MILE_EACH_WAY = 1;     // £ per extra mile, charged there and back
+const FREE_MILES = 15;           // roughly 25 minutes' drive
+const MAX_ONE_WAY_MILES = 60;    // further than this: message us
 const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/;
 
 let itemCount = 0;
 let postcodeState = 'unknown';   // unknown | checking | ok | bad
 let checkedPostcode = '';
 let postcodePlace = null;        // { lat, lng, town }
+let deliveryExtra = null;        // { miles, charge } when outside the free area
 let postcodeCheck = null;        // the running check, so submit can wait for it
 
 function tipButton(text) {
@@ -190,6 +196,7 @@ function calcOrder() {
   const units = items.reduce((n, i) => n + i.qty, 0);
   const tier = discountFor(units);
   const discount = tier ? Math.round(logs * tier.percent / 100) : 0;
+  if (deliveryExtra) lines.push([`Delivery (${deliveryExtra.miles} extra miles each way)`, '£' + deliveryExtra.charge]);
   if (discount) lines.push([`Volume discount (${tier.percent}% off ${tier.minUnits}+)`, '−£' + discount, 'saving']);
   let extrasTotal = 0;
   extras.forEach(x => {
@@ -200,7 +207,7 @@ function calcOrder() {
   // Nudge towards the next discount tier.
   const next = VOLUME_DISCOUNTS.filter(t => t.minUnits > units).sort((a, b) => a.minUnits - b.minUnits)[0];
   const nudge = next ? `Add ${next.minUnits - units} more and save ${next.percent}% on your logs.` : '';
-  return { items, extras, lines, units, discount, tier, total: logs - discount + extrasTotal, nudge };
+  return { items, extras, lines, units, discount, tier, total: logs - discount + extrasTotal + (deliveryExtra ? deliveryExtra.charge : 0), nudge };
 }
 
 function updateTotal() {
@@ -245,7 +252,7 @@ function crowKm(a, b) {
 function checkPostcode() {
   const input = document.getElementById('custPostcode');
   const pc = normalisePostcode(input.value);
-  if (!pc) { postcodeState = 'unknown'; checkedPostcode = ''; setPostcodeStatus('', ''); updateSubmitState(); return Promise.resolve(); }
+  if (!pc) { postcodeState = 'unknown'; checkedPostcode = ''; deliveryExtra = null; updateTotal(); setPostcodeStatus('', ''); updateSubmitState(); return Promise.resolve(); }
   if (pc === checkedPostcode && postcodeCheck) return postcodeCheck;
   input.value = pc;
   checkedPostcode = pc;
@@ -256,6 +263,8 @@ function checkPostcode() {
 async function runPostcodeCheck(pc) {
   postcodeState = 'checking';
   postcodePlace = null;
+  deliveryExtra = null;
+  updateTotal();
   updateSubmitState();
   setPostcodeStatus('Checking your postcode...', '');
 
@@ -282,22 +291,35 @@ async function runPostcodeCheck(pc) {
   }
 
   let minutes = null;
+  let miles = null;
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${BASE.lng},${BASE.lat};${place.lng},${place.lat}?overview=false`;
     const route = await fetch(url).then(r => r.json());
-    if (route.code === 'Ok') minutes = Math.round(route.routes[0].duration / 60);
+    if (route.code === 'Ok') {
+      minutes = Math.round(route.routes[0].duration / 60);
+      miles = route.routes[0].distance / 1609.344;
+    }
   } catch (err) { /* fall back below */ }
 
   if (pc !== checkedPostcode) return; // changed while we were checking
   const inRange = minutes !== null ? minutes <= MAX_DRIVE_MINUTES : crowKm(BASE, place) <= 20;
+  // Road miles, or a rough estimate from the straight line if routing is down.
+  if (miles === null) miles = crowKm(BASE, place) * 1.3 / 1.609344;
   postcodePlace = place;
+  const where = pc + (place.town ? ' (' + place.town + ')' : '');
   if (inRange) {
     postcodeState = 'ok';
-    setPostcodeStatus(`Good news, we deliver to ${pc}${place.town ? ' (' + place.town + ')' : ''}.`, 'good');
+    setPostcodeStatus(`Good news, delivery to ${where} is free.`, 'good');
+  } else if (miles <= MAX_ONE_WAY_MILES) {
+    const extraMiles = Math.max(1, Math.ceil(miles - FREE_MILES));
+    deliveryExtra = { miles: extraMiles, charge: Math.round(extraMiles * 2 * PER_MILE_EACH_WAY) };
+    postcodeState = 'ok';
+    setPostcodeStatus(`We can deliver to ${where}. It's outside our free area, so there's a delivery charge of £${deliveryExtra.charge} (${extraMiles} extra miles each way at £${PER_MILE_EACH_WAY} a mile). It's added to your total.`, 'warn');
   } else {
     postcodeState = 'bad';
-    setPostcodeStatus("Sorry, " + pc + " is outside our delivery area (about 25 minutes' drive from us). Message us on WhatsApp and we'll see what we can do.", 'bad');
+    setPostcodeStatus("Sorry, " + pc + " is too far for us to deliver online. Message us on WhatsApp and we'll see what we can do.", 'bad');
   }
+  updateTotal();
   updateSubmitState();
 }
 
@@ -492,7 +514,9 @@ postcodeInput.addEventListener('blur', checkPostcode);
   if (pc !== checkedPostcode) {
     postcodeState = 'unknown';
     postcodeCheck = null;
+    deliveryExtra = null;
     setPostcodeStatus('', '');
+    updateTotal();
     updateSubmitState();
   }
   clearTimeout(postcodeTimer);
@@ -568,7 +592,8 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     DeliveryDate: chosenDate,
     Extras: o.extras.map(x => `${EXTRAS[x.key].label} x${x.qty}`).join(', '),
     Discount: o.discount ? `-£${o.discount} (${o.tier.percent}%)` : '',
-    'Estimated total': o.total
+    'Estimated total': o.total,
+    'Delivery charge': deliveryExtra ? `£${deliveryExtra.charge} (${deliveryExtra.miles} extra miles each way)` : 'Free'
   };
 
   statusEl.textContent = 'Sending order...';
@@ -591,6 +616,7 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     postcodeState = 'unknown';
     postcodeCheck = null;
     postcodePlace = null;
+    deliveryExtra = null;
     checkedPostcode = '';
     setPostcodeStatus('', '');
     populateDates();
