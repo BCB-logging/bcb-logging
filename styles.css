@@ -353,3 +353,11 @@ p { margin: 0 0 14px; }
 .postcode-row input::placeholder { text-transform: none; }
 @media (max-width: 560px) { .hero-facts { gap: 8px; margin-top: 24px; } .hero-facts li { font-size: 13px; padding: 6px 11px; } .hero-facts li::before { margin-right: 5px; } .hero-inner { padding: 64px 20px 48px; } }
 .choice-photo strong { font-size: 16px; line-height: 1.3; }
+/* Machine photos */
+.machine { padding: 0 0 18px; overflow: hidden; }
+.machine img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 14px; }
+.machine h3, .machine p { padding: 0 18px; }
+@media (max-width: 560px) { .machine { padding: 0 0 14px; } .machine h3, .machine p { padding: 0 12px; } }
+/* Taller photo banners */
+.page-head-photo { padding: 72px 0 64px; }
+@media (max-width: 560px) { .page-head-photo { padding: 56px 0 48px; } }

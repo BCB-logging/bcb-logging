@@ -4,7 +4,7 @@ const MAX_DELIVERIES_PER_DAY = 5;
 const SIZES = {
   'Ton Bag': {
     label: 'Ton bag', note: 'about 0.6m³', price: 85,
-    img: 'https://images.pexels.com/photos/11613037/pexels-photo-11613037.jpeg?auto=compress&w=500&h=320&fit=crop',
+    img: 'images/ton-bag.jpg',
     tip: 'A bulk bag holding about 0.6m³ of split, seasoned hardwood. Handy if you have less room to store logs.'
   },
   'Cubic Metre': {
@@ -44,7 +44,7 @@ const EXTRAS = {
   },
   Firelighters: {
     label: 'Firelighters', unit: 'box of 30', price: 6,
-    img: 'https://images.pexels.com/photos/6667199/pexels-photo-6667199.jpeg?auto=compress&w=200&h=200&fit=crop',
+    img: 'https://images.pexels.com/photos/6666137/pexels-photo-6666137.jpeg?auto=compress&w=200&h=200&fit=crop',
     tip: 'Firelighters for a quick, easy start in a wood burner or open fire.'
   }
 };
