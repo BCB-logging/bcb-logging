@@ -450,3 +450,6 @@ h1, h2 { letter-spacing: -0.02em; }
 .review-carousel .review blockquote { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .review-carousel .review.open blockquote { display: block; -webkit-line-clamp: unset; }
 .review-more { align-self: flex-start; margin: -4px 0 10px; padding: 0; border: 0; background: none; color: var(--green); font: 700 14px var(--font); text-decoration: underline; cursor: pointer; }
+.photo-slide a { display: block; border-radius: var(--radius); overflow: hidden; }
+.photo-slide img { transition: transform .3s ease; }
+.photo-slide a:hover img { transform: scale(1.03); }
