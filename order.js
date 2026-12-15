@@ -4,7 +4,7 @@ const MAX_DELIVERIES_PER_DAY = 5;
 const SIZES = {
   'Ton Bag': {
     label: 'Ton bag', note: 'about 0.6m³', price: 85,
-    img: 'https://raw.githubusercontent.com/Hshc201/main-image/main/WhatsApp%20Image%202026-07-13%20at%2017.47.00%20(4).jpeg',
+    img: 'https://images.pexels.com/photos/11613037/pexels-photo-11613037.jpeg?auto=compress&w=500&h=320&fit=crop',
     tip: 'A bulk bag holding about 0.6m³ of split, seasoned hardwood. Handy if you have less room to store logs.'
   },
   'Cubic Metre': {
@@ -17,7 +17,7 @@ const STACKING_FEE = 20;
 const STACK_OPTIONS = {
   Loose: {
     label: 'Loose', note: 'tipped on your drive',
-    img: 'https://images.unsplash.com/photo-1603223160282-82eedefb1d5e?w=500&q=70&auto=format&fit=crop',
+    img: 'https://images.pexels.com/photos/6835323/pexels-photo-6835323.jpeg?auto=compress&w=500&h=320&fit=crop',
     tip: 'We tip the logs on your drive, as close to where you want them as we can get.'
   },
   Stacked: {
@@ -39,12 +39,12 @@ const VOLUME_DISCOUNTS = [
 const EXTRAS = {
   Kindling: {
     label: 'Kindling', unit: 'bag (about 3kg)', price: 7,
-    img: 'https://images.unsplash.com/photo-1550021808-6d54caee2389?w=500&q=70&auto=format&fit=crop',
+    img: 'https://images.pexels.com/photos/5582212/pexels-photo-5582212.jpeg?auto=compress&w=200&h=200&fit=crop',
     tip: 'Dry, thin-split kindling to get your fire going first time.'
   },
   Firelighters: {
     label: 'Firelighters', unit: 'box of 30', price: 6,
-    img: 'https://images.unsplash.com/photo-1580033151115-bc4e13704bb6?w=500&q=70&auto=format&fit=crop',
+    img: 'https://images.pexels.com/photos/6667199/pexels-photo-6667199.jpeg?auto=compress&w=200&h=200&fit=crop',
     tip: 'Firelighters for a quick, easy start in a wood burner or open fire.'
   }
 };
@@ -61,7 +61,7 @@ let postcodePlace = null;        // { lat, lng, town }
 let postcodeCheck = null;        // the running check, so submit can wait for it
 
 function tipButton(text) {
-  return `<span class="tip" tabindex="0" role="note" aria-label="${text}" data-tip="${text}">i</span>`;
+  return `<button type="button" class="tip" aria-label="More info" data-tip="${text}">i</button>`;
 }
 
 function itemPrice(item) {
@@ -598,3 +598,44 @@ document.getElementById('orderForm').addEventListener('submit', async function (
     statusEl.textContent = 'Something went wrong sending your order. Please WhatsApp or email us instead.';
   }
 });
+
+// ---- Info tips: one floating bubble, shown on hover (desktop) or tap (phones) ----
+const tipBubble = document.createElement('div');
+tipBubble.className = 'tip-bubble';
+tipBubble.setAttribute('role', 'tooltip');
+tipBubble.hidden = true;
+document.body.appendChild(tipBubble);
+let tipOwner = null;
+
+function showTip(btn) {
+  tipOwner = btn;
+  tipBubble.textContent = btn.dataset.tip;
+  tipBubble.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const w = Math.min(260, window.innerWidth - 24);
+  tipBubble.style.width = w + 'px';
+  const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+  const h = tipBubble.offsetHeight;
+  const above = r.top - h - 10;
+  tipBubble.style.left = left + 'px';
+  tipBubble.style.top = (above > 8 ? above : r.bottom + 10) + 'px';
+}
+function hideTip() { tipBubble.hidden = true; tipOwner = null; }
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.tip');
+  if (btn) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (tipOwner === btn) hideTip(); else showTip(btn);
+  } else if (!tipBubble.hidden) hideTip();
+}, true);
+document.addEventListener('mouseover', e => {
+  const btn = e.target.closest && e.target.closest('.tip');
+  if (btn && matchMedia('(hover: hover)').matches) showTip(btn);
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest && e.target.closest('.tip') && matchMedia('(hover: hover)').matches) hideTip();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll', hideTip, { passive: true });

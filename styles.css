@@ -322,12 +322,11 @@ p { margin: 0 0 14px; }
 .choice-photo input:checked + span::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; font-size: 15px; display: grid; place-items: center; }
 @media (max-width: 560px) { .choice-photo span { padding: 0 0 10px; } .choice-photo strong, .choice-photo small, .choice-photo .choice-price { padding: 0 10px; } }
 
-/* Info tips: hover on desktop, tap on phones */
-.tip { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: var(--moss-tint); color: var(--moss); font: 700 12px/1 var(--font); font-style: normal; vertical-align: 2px; cursor: help; }
-.tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 220px; padding: 10px 12px; background: var(--green); color: #fff; font: 400 14px/1.4 var(--font); border-radius: 10px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 10; text-align: left; }
-.tip:hover::after, .tip:focus::after { opacity: 1; }
-.choice-group .choice:nth-child(2) .tip::after { left: auto; right: -10px; transform: none; }
-.choice-group .choice:nth-child(1) .tip::after { left: -10px; transform: none; }
+/* Info tips: one floating bubble (see order.js) */
+.tip { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; background: var(--moss-tint); color: var(--moss); font: 700 12px/1 var(--font); vertical-align: 2px; cursor: pointer; }
+.tip:hover, .tip:focus-visible { background: var(--moss); color: #fff; }
+.tip-bubble { position: fixed; z-index: 100; padding: 10px 12px; background: var(--green); color: #fff; font: 400 14px/1.4 var(--font); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); pointer-events: none; }
+.tip-bubble[hidden] { display: none; }
 
 /* Extras */
 .extras { display: grid; gap: 10px; }
@@ -350,7 +349,7 @@ p { margin: 0 0 14px; }
 .address-suggestions[hidden] { display: none; }
 .address-suggestions li { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; }
 .address-suggestions li:hover, .address-suggestions li:focus { background: var(--moss-tint); outline: none; }
-.choice span.tip { display: inline-grid; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: var(--moss-tint); box-shadow: none; overflow: visible; vertical-align: 2px; }
 .choice strong .tip { margin-left: 4px; }
 .postcode-row input::placeholder { text-transform: none; }
 @media (max-width: 560px) { .hero-facts { gap: 8px; margin-top: 24px; } .hero-facts li { font-size: 13px; padding: 6px 11px; } .hero-facts li::before { margin-right: 5px; } .hero-inner { padding: 64px 20px 48px; } }
+.choice-photo strong { font-size: 16px; line-height: 1.3; }
