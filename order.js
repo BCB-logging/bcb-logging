@@ -124,6 +124,10 @@ function wireStepper(el, onChange) {
   }));
 }
 
+// New items start as a stacked cubic metre (George, 2026-12-15).
+const DEFAULT_SIZE = Object.keys(SIZES).find(k => /cubic/i.test(k)) || Object.keys(SIZES)[0];
+const DEFAULT_STACK = Object.keys(STACK_OPTIONS).find(k => /stack/i.test(k)) || Object.keys(STACK_OPTIONS)[0];
+
 function addItem() {
   itemCount += 1;
   const id = itemCount;
@@ -135,10 +139,10 @@ function addItem() {
       <button type="button" class="item-remove" aria-label="Remove this item">Remove</button>
     </div>
     <div class="choice-group" role="radiogroup" aria-label="Size">
-      ${Object.entries(SIZES).map(([key, s], i) => choiceCard('size' + id, key, s, i === 0, 'size')).join('')}
+      ${Object.entries(SIZES).map(([key, s], i) => choiceCard('size' + id, key, s, key === DEFAULT_SIZE, 'size')).join('')}
     </div>
     <div class="choice-group" role="radiogroup" aria-label="Loose or stacked">
-      ${Object.entries(STACK_OPTIONS).map(([key, s], i) => choiceCard('stack' + id, key, s, i === 0, 'stack')).join('')}
+      ${Object.entries(STACK_OPTIONS).map(([key, s], i) => choiceCard('stack' + id, key, s, key === DEFAULT_STACK, 'stack')).join('')}
     </div>
     <div class="qty-row">
       <span>How many?</span>
