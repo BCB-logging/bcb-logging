@@ -352,4 +352,4 @@ p { margin: 0 0 14px; }
 .choice strong .tip { margin-left: 4px; }
 .postcode-row input::placeholder { text-transform: none; }
 @media (max-width: 560px) { .hero-facts { gap: 8px; margin-top: 24px; } .hero-facts li { font-size: 13px; padding: 6px 11px; } .hero-facts li::before { margin-right: 5px; } .hero-inner { padding: 64px 20px 48px; } }
-.choice-photo strong { display: flex; align-items: center; gap: 2px; }
+.choice-photo strong { font-size: 16px; line-height: 1.3; }
